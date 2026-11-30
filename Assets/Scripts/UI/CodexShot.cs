@@ -96,6 +96,9 @@ namespace InkLine
             m.Mark(t.A, 1);
             m.Mark(t.B, 1);
             m.Mark(t.C, 1);
+            if (t.A == CardId.Heng && t.B == CardId.Sao) m.WordLook = WordId.Sweep;
+            else if (t.A == CardId.Tian && t.B == CardId.Fa) m.WordLook = WordId.HeavenPunish;
+            SignatureTrios.Apply(m);
             int copies = t.A == CardId.Split ? 3 : 1;
             Show(m, 1, copies);
         }
@@ -214,7 +217,7 @@ namespace InkLine
                 float w = h * _glow.rect.width / Mathf.Max(1f, _glow.rect.height);
                 u.Body.rectTransform.sizeDelta = new Vector2(w, h);
                 u.Body.rectTransform.anchoredPosition = Vector2.zero;
-                if (_cloudArrow != null)
+                if (_cloudArrow != null || _glowKey == "heaven" || _glowKey == "ninethunder")
                     u.Body.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
             }
             else if (_flat)

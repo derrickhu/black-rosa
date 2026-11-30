@@ -40,6 +40,16 @@ namespace InkLine
             {
                 A = CardId.Heng, B = CardId.Sao, C = CardId.Heavy, Name = "断岳横江",
                 Note = "横扫刀波加宽并震退整排敌人，落地定身半秒"
+            },
+            new SignatureTrio
+            {
+                A = CardId.Gold, B = CardId.Break, C = CardId.Heavy, Name = "破军星陨",
+                Note = "重击蓄满化作破军金星，震爆周围一圈敌人并挂满破防"
+            },
+            new SignatureTrio
+            {
+                A = CardId.Tian, B = CardId.Fa, C = CardId.Thunder, Name = "九霄神雷",
+                Note = "天罚巨剑落点残留 2.5 秒紫电雷池，持续电击并麻痹敌军"
             }
         };
 
@@ -61,6 +71,10 @@ namespace InkLine
                 m.BladeStorm = true;
             if (m.Has(CardId.Heng) && m.Has(CardId.Sao) && m.Has(CardId.Heavy))
                 m.HeavySweep = true;
+            if (m.Has(CardId.Gold) && m.Has(CardId.Break) && m.Has(CardId.Heavy))
+                m.StarMeteor = true;
+            if (m.Has(CardId.Tian) && m.Has(CardId.Fa) && m.Has(CardId.Thunder))
+                m.NineThunder = true;
         }
     }
 }

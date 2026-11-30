@@ -195,8 +195,13 @@ namespace InkLine
                 return ShotFx.FormNeedle;
             if (m.Has(CardId.Split) && m.Has(CardId.Rebound) && m.Has(CardId.Track))
                 return ShotFx.FormBladeStorm;
-            if (m.Has(CardId.Heng) && m.Has(CardId.Sao) && m.Has(CardId.Heavy))
+            WordId w = m.Word != WordId.None ? m.Word : m.WordLook;
+            if (w == WordId.Sweep && m.Has(CardId.Heng) && m.Has(CardId.Sao) && m.Has(CardId.Heavy))
                 return ShotFx.FormHeavySweep;
+            if (m.StarMeteor && m.Has(CardId.Gold) && m.Has(CardId.Break) && m.Has(CardId.Heavy))
+                return ShotFx.FormStarMeteor;
+            if (w == WordId.HeavenPunish && m.Has(CardId.Tian) && m.Has(CardId.Fa) && m.Has(CardId.Thunder))
+                return ShotFx.FormNineThunder;
             return ShotFx.None;
         }
 
@@ -216,6 +221,10 @@ namespace InkLine
                 case ShotFx.FormBladeStorm: return ShotFx.FormPierce;
                 case ShotFx.FormHeavySweep:
                 case ShotFx.FormSweep: return ShotFx.FormCleave;
+                case ShotFx.FormShockMirror: return ShotFx.FormThunder;
+                case ShotFx.FormStarMeteor: return ShotFx.FormCrush;
+                case ShotFx.FormNineThunder:
+                case ShotFx.FormHeavenPunish: return ShotFx.FormThunder;
                 default: return ShotFx.None;
             }
         }

@@ -101,7 +101,8 @@ bad_mask = [tag(r) for r in rows
             or "X" not in r["mask"][-1]]
 check(not bad_mask, "形状都是 1~3 行 × 6 列、最上一排有格子" + ("" if not bad_mask else ": " + ", ".join(bad_mask)))
 cell_range = {0: (2, 7), 1: (7, 9), 2: (9, 11), 3: (10, 12), 4: (11, 12), 5: (11, 13), 6: (12, 14), 7: (13, 15),
-              8: (15, 18), 9: (16, 18), 10: (4, 4), 11: (5, 5), 12: (16, 18), 13: (16, 18), 14: (16, 18), 15: (16, 18)}
+              8: (15, 18), 9: (16, 18), 10: (4, 4), 11: (5, 5), 12: (16, 18), 13: (16, 18), 14: (16, 18), 15: (16, 18),
+              16: (16, 18), 17: (16, 18), 18: (16, 18)}
 row_cap = {0: 2, 1: 2, 2: 2, 3: 2}
 for ch in range(chapters):
     part = [r for r in rows if r["ch"] == ch]
@@ -134,7 +135,7 @@ dup = sorted({c for c in given if given.count(c) > 1})
 check(not dup, "每个字只发一次" + ("" if not dup else ": 重复 " + str(dup)))
 missing = [c for c in all_cards if c not in given]
 check(not missing, f"{len(all_cards)} 个字全部进池" + ("" if not missing else ": 缺 " + str(missing)))
-pairs = [("Sec", "Kill"), ("Myriad", "Arrow"), ("Strike", "Back"), ("Link", "Slash"), ("Qian", "Jun"), ("Heng", "Sao")]
+pairs = [("Sec", "Kill"), ("Myriad", "Arrow"), ("Strike", "Back"), ("Link", "Slash"), ("Qian", "Jun"), ("Heng", "Sao"), ("Tian", "Fa")]
 split = [f"{a}{b}" for a, b in pairs
          if any((a in r["give"]) != (b in r["give"]) for r in rows)]
 check(not split, "成词的两个字同关给" + ("" if not split else ": " + str(split)))
@@ -149,7 +150,8 @@ check(not extra, "铲子章不发新字" + ("" if not extra else ": " + ", ".joi
 # ---------- 关底 ----------
 print("\n关底")
 order = ["BossDrum", "BossInkbag", "BossIron", "BossTwin", "BossWarden", "BossThunder", "BossMedic", "BossKing",
-         "BossShade", "BossBell", "BossBell", "BossKing", "BossBell", "BossShade", "BossJudge", "BossAbyss"]
+         "BossShade", "BossBell", "BossBell", "BossKing", "BossBell", "BossShade", "BossJudge", "BossAbyss",
+         "BossMirror", "BossStar", "BossCelestial"]
 finales = [r for r in rows if r["slot"] == size - 1]
 check([r["main"] for r in finales] == order[:chapters],
       "章底按顺序是 " + " / ".join(o.replace("Boss", "") for o in order[:chapters]))
@@ -200,6 +202,8 @@ plan = {
     9: {"Monk"},
     14: {"Drummer"},
     15: {"Imp"},
+    16: {"RuneGuard"},
+    17: {"StarStepper"},
 }
 first = {}
 for r in rows:

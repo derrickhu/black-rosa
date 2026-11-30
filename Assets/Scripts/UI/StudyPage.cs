@@ -476,7 +476,7 @@ namespace InkLine
     public static class StudyCard
     {
         public static Color Fill(int lv) =>
-            lv >= StudyCatalog.MaxLevel ? InkTheme.Hex("FFD970")
+            lv >= 10 ? InkTheme.Hex("FFD970")
             : lv >= 7 ? InkTheme.Hex("FFE6AE")
             : lv >= 4 ? InkTheme.Hex("FFF3D6")
             : InkTheme.CardFace;

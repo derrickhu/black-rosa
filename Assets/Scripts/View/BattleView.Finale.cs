@@ -45,7 +45,9 @@ namespace InkLine
                 Color tint = s.Flash > 0.02f
                     ? Color.Lerp(Color.white, InkTheme.GoldHi, 0.5f)
                     : Color.Lerp(Color.white, InkTheme.Explode, u * 0.28f);
-                SpriteRenderer sr = Bind(_seals, s.Id, sealArt, s.Pos, 1.15f * pulse * punch, 12, tint);
+                float bodyW = Mathf.Max(0.01f, sealArt != null ? sealArt.bounds.size.x : 1f);
+                float baseScale = 1.08f / bodyW;
+                SpriteRenderer sr = Bind(_seals, s.Id, sealArt, s.Pos, baseScale * pulse * punch, 12, tint);
                 sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.unscaledTime * 3.5f + s.Id) * 6f);
             }
             Purge(_seals);

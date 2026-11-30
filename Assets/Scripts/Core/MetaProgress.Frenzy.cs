@@ -236,6 +236,7 @@ namespace InkLine
 
         static readonly (WordId Word, CardId A, CardId B, int BaseScore)[] SkipWordPairs =
         {
+            (WordId.HeavenPunish, CardId.Tian, CardId.Fa, 19),
             (WordId.Sweep, CardId.Heng, CardId.Sao, 18),
             (WordId.Crush, CardId.Qian, CardId.Jun, 16),
             (WordId.Cleave, CardId.Link, CardId.Slash, 15),

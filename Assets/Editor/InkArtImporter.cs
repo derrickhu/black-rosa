@@ -24,7 +24,11 @@ public sealed class InkArtImporter : AssetPostprocessor
                                || path.Contains("/ice_crust_")
                                || path.Contains("/dot_")
                                || path.EndsWith("/sweep_arc.png")
-                               || path.EndsWith("/judge_seal.png"));
+                               || path.EndsWith("/judge_seal.png")
+                               || path.EndsWith("/heaven_sword.png")
+                               || path.EndsWith("/mirror_eye.png")
+                               || path.EndsWith("/star_orb.png")
+                               || path.EndsWith("/shockmirror_shot.png"));
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;

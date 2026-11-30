@@ -41,11 +41,14 @@ namespace InkLine
             new CardDef(CardId.Heng, "横", "和「扫」同列才醒", InkShape.Bar, CardWake.WordPart, WordId.Sweep, 3),
             new CardDef(CardId.Sao, "扫", "和「横」同列才醒", InkShape.Arc, CardWake.WordPart, WordId.Sweep, 3),
             new CardDef(CardId.Wealth, "财", "击杀迸元宝爆金震晕", InkShape.Diamond),
-            new CardDef(CardId.Guard, "护", "底线立金盾弹回漏怪", InkShape.Square)
+            new CardDef(CardId.Guard, "护", "底线立金盾弹回漏怪", InkShape.Square),
+            new CardDef(CardId.Mirror, "镜", "命中斜向折射镜影弹", InkShape.Diamond),
+            new CardDef(CardId.Tian, "天", "和「罚」同列才醒", InkShape.Bar, CardWake.WordPart, WordId.HeavenPunish, 4),
+            new CardDef(CardId.Fa, "罚", "和「天」同列才醒", InkShape.Star, CardWake.WordPart, WordId.HeavenPunish, 4)
         };
 
         // 给按 CardId 索引的数组用，加字时跟着枚举一起长。
-        public const int IdCount = (int)CardId.Guard + 1;
+        public const int IdCount = (int)CardId.Fa + 1;
 
         public static CardDef Get(CardId id)
         {
@@ -72,6 +75,8 @@ namespace InkLine
                 case CardId.Jun: return CardId.Qian;
                 case CardId.Heng: return CardId.Sao;
                 case CardId.Sao: return CardId.Heng;
+                case CardId.Tian: return CardId.Fa;
+                case CardId.Fa: return CardId.Tian;
                 default: return CardId.None;
             }
         }
@@ -86,6 +91,7 @@ namespace InkLine
                 case WordId.Cleave: return "连斩";
                 case WordId.Crush: return "千钧";
                 case WordId.Sweep: return "横扫";
+                case WordId.HeavenPunish: return "天罚";
                 default: return "";
             }
         }
@@ -124,6 +130,6 @@ namespace InkLine
         public static int CleaveJumps(int star) => GlyphTable.Word(WordId.Cleave).Count.IntAt(star);
 
         // 词的种数，给按 WordId 索引的数组用。
-        public const int WordCount = (int)WordId.Sweep + 1;
+        public const int WordCount = (int)WordId.HeavenPunish + 1;
     }
 }

@@ -57,6 +57,10 @@ namespace InkLine
                 s = InkSprites.Load("Vfx/sweep_arc");
             else if (name == "bladestorm_shot")
                 s = InkSprites.Load("Vfx/riposte_shot_00") ?? InkSprites.Load("Vfx/riposte_shot");
+            else if (name == "starmeteor_shot")
+                s = InkSprites.Load("Vfx/star_orb");
+            else if (name == "heaven_shot" || name == "ninethunder_shot")
+                s = InkSprites.Load("Vfx/heaven_sword");
             else
                 s = InkSprites.Load("Vfx/" + name);
             ArtCache[name] = s;
@@ -83,6 +87,10 @@ namespace InkLine
                 case ShotFx.FormSweep: return "sweep";
                 case ShotFx.FormBladeStorm: return "bladestorm";
                 case ShotFx.FormHeavySweep: return "heavysweep";
+                case ShotFx.FormShockMirror: return "shockmirror";
+                case ShotFx.FormStarMeteor: return "starmeteor";
+                case ShotFx.FormHeavenPunish: return "heaven";
+                case ShotFx.FormNineThunder: return "ninethunder";
                 default: return null;
             }
         }
@@ -135,7 +143,8 @@ namespace InkLine
             key == "crumble" || key == "collapse" || key == "whirl" || key == "riposte"
             || key == "ghostfire" || key == "soul" || key == "crush"
             || key == "break" || key == "gather" || key == "rebound" || key == "shadow"
-            || key == "sweep" || key == "heavysweep" || key == "bladestorm";
+            || key == "sweep" || key == "heavysweep" || key == "bladestorm"
+            || key == "shockmirror" || key == "starmeteor" || key == "heaven" || key == "ninethunder";
 
         // 是否沿飞行轨迹喷射对应色系的硬边卡通碎晶簇（*_shards.png）。
         static bool DropsShards(string key) =>
@@ -183,6 +192,14 @@ namespace InkLine
                     return 1.16f;
                 case "shadow":
                     return 0.96f;
+                case "shockmirror":
+                    return 1.24f;
+                case "starmeteor":
+                    return 1.18f;
+                case "heaven":
+                    return 1.38f;
+                case "ninethunder":
+                    return 1.48f;
                 default:
                     return 1f;
             }
@@ -203,6 +220,10 @@ namespace InkLine
                 case "cloudarrow": return InkTheme.Hex("FFD24A");
                 case "needle": return InkTheme.Hex("7EE7FF");
                 case "shadow": return InkTheme.Hex("C9D4FF");
+                case "shockmirror": return InkTheme.IceHi;
+                case "starmeteor": return InkTheme.GoldHi;
+                case "heaven": return InkTheme.GoldHi;
+                case "ninethunder": return InkTheme.Violet;
                 case "break": return BreakHalo;
                 case "gather": return GatherHalo;
                 default: return ReboundHalo;

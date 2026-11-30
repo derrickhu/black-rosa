@@ -95,6 +95,14 @@ namespace InkLine
         public bool BladeStorm;        // 万剑归宗：折返时锁血厚目标全额突刺
         public bool HeavySweep;        // 断岳横江：横扫附带震退定身
         public float WealthChance;     // 财：击杀迸金元宝概率
+        // 第十七～十九章：镜、惊鸿镜、破军星陨、天罚、九霄神雷
+        public float MirrorShare;      // 镜：首次命中斜折射镜影分身弹的伤害倍率
+        public bool ShockMirror;       // 惊鸿镜：镜影弹必附雷晕且电弧连带 +1
+        public bool StarMeteor;        // 破军星陨：重击蓄满震爆周围挂满破防
+        public float HeavenMul;        // 天罚：雷剑主目标伤害倍率
+        public float HeavenMissing;    // 天罚：按目标已损生命追加比例
+        public float HeavenBossCap;    // 天罚：对首领最大生命追加上限
+        public bool NineThunder;       // 九霄神雷：天罚落点残留紫电雷池
 
         // 印章
         public float Splash;           // 广域：没有半径的字命中时溅到身边，半径（格）
@@ -288,6 +296,13 @@ namespace InkLine
             BladeStorm = src.BladeStorm;
             HeavySweep = src.HeavySweep;
             WealthChance = src.WealthChance;
+            MirrorShare = src.MirrorShare;
+            ShockMirror = src.ShockMirror;
+            StarMeteor = src.StarMeteor;
+            HeavenMul = src.HeavenMul;
+            HeavenMissing = src.HeavenMissing;
+            HeavenBossCap = src.HeavenBossCap;
+            NineThunder = src.NineThunder;
             Splash = src.Splash;
             MarkPush = src.MarkPush;
             MarkWind = src.MarkWind;

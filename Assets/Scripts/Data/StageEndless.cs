@@ -81,16 +81,16 @@ namespace InkLine
             new[] { Walker, Chubby, Tall, Ball, BigHead },
             new[] { Runner, Shield, Swarm, Strafer, Belt },
             new[] { Crawler, Splitter, Mender, Elite, Sprinter },
-            new[] { Bulwark, Warden, Shade, Monk, Drummer, Imp },
+            new[] { Bulwark, Warden, Shade, Monk, Drummer, Imp, RuneGuard, StarStepper },
         };
         static readonly int[] EndlessTierFrom = { 0, 5, 15, 30 };
         static readonly EnemyId[] EndlessBosses =
         {
-            BossInkbag, BossTwin, BossThunder, BossMedic, BossKing, BossShade, BossBell, BossJudge, BossAbyss
+            BossInkbag, BossTwin, BossThunder, BossMedic, BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial
         };
         static readonly EnemyId[] EndlessApexBosses =
         {
-            BossKing, BossShade, BossBell, BossJudge, BossAbyss
+            BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial
         };
 
         public static float EndlessHp(int wave)

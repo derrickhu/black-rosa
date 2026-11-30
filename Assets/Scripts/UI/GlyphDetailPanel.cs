@@ -398,7 +398,8 @@ namespace InkLine
             ModalKit.Sliced(bonus, "lv_track", "Ui/glyph_lv_track", BorderLvTrack, trackX, trackY, trackW, trackH, false);
 
             string segOn = "Ui/glyph_lv_seg_" + SegKey(tier);
-            const float segW = 45f, segH = 20f, gap = 4f;
+            const float segH = 20f, gap = 4f;
+            float segW = (trackW - 12f - gap * (StudyCatalog.MaxLevel - 1)) / StudyCatalog.MaxLevel;
             for (int i = 0; i < StudyCatalog.MaxLevel; i++)
             {
                 float sx = trackX + 6f + i * (segW + gap);

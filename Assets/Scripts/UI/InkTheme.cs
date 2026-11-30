@@ -116,10 +116,13 @@ namespace InkLine
                 case CardId.Seal: return GlyphSeal;
                 case CardId.Wealth: return CoinFace;
                 case CardId.Guard: return Gold;
+                case CardId.Mirror: return Ice;
                 case CardId.Qian:
                 case CardId.Jun:
                 case CardId.Heng:
                 case CardId.Sao:
+                case CardId.Tian:
+                case CardId.Fa:
                 case CardId.Sec:
                 case CardId.Kill:
                 case CardId.Myriad:

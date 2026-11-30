@@ -514,6 +514,7 @@ namespace InkLine
             ArrowRainView.Bind(_root);
             ArrowRainView.Sync(w.Rain);
             SyncFinale(w);
+            SyncAct3(w);
         }
 
         public const float DartScale = 0.64f;
@@ -644,6 +645,21 @@ namespace InkLine
                 tr.color = Color.Lerp(Color.white, InkTheme.GoldHi, low * 0.35f);
                 tr.transform.position = pos;
                 tr.transform.localScale = Vector3.one * (baseFit * pulse);
+                return;
+            }
+            if (terr == CellTerrain.Nexus)
+            {
+                Sprite sp = InkSprites.Load("Ui/cell_nexus");
+                if (sp == null) { tr.enabled = false; return; }
+                tr.sprite = sp;
+                tr.enabled = true;
+                tr.sortingOrder = 5;
+                float bodyW = Mathf.Max(0.01f, sp.bounds.size.x);
+                float baseFit = GameConstants.CellWidth * 1.04f / bodyW;
+                float glow = 0.88f + 0.12f * Mathf.Sin(Time.unscaledTime * 3.4f + i * 0.8f);
+                tr.color = new Color(0.95f, 0.98f, 1f, glow);
+                tr.transform.position = pos;
+                tr.transform.localScale = Vector3.one * baseFit;
                 return;
             }
             if (terr == CellTerrain.Inkwell || terr == CellTerrain.Stele)

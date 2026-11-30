@@ -9,11 +9,11 @@ namespace InkLine
     public static class StudyCatalog
     {
         public const int OpenCleared = 36;
-        public const int MaxLevel = 10;
+        public const int MaxLevel = 12;
         public const float PerLevel = 0.02f;
 
         // Cost[lv] 是单字从 lv 升到 lv+1 要的金箔。词走同一档的两倍：成词才放的大招不跟单字一个价。
-        static readonly int[] Cost = { 30, 40, 55, 70, 90, 110, 135, 160, 190, 220 };
+        static readonly int[] Cost = { 30, 40, 55, 70, 90, 110, 135, 160, 190, 220, 260, 310 };
 
         // 金箔来源。炮台碎片和道具卡多出来的，开放后不再折墨。
         public const int ShardFoilAdvanced = 3;
@@ -46,7 +46,7 @@ namespace InkLine
         }
 
         // 第 ch 章（从 0 数）打完时，常用的几个字大致升到几级。第五章（下标 4）起才有。
-        static readonly int[] Expected = { 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 9, 10, 10, 10, 10, 10 };
+        static readonly int[] Expected = { 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 9, 10, 10, 10, 10, 10, 10, 10, 10 };
         // 怪血补满预期加成：后期本来就偏松，升到预期的人难度持平，没升的人吃亏。
         const float HpShare = 1f;
 
@@ -96,12 +96,12 @@ namespace InkLine
         }
 
         // ---- 品质 ----
-        // 和道具同一套颜色：1~3 级绿、4~6 蓝、7~9 紫，满级（含试用顶上去的 11~13）金。
+        // 和道具同一套颜色：1~3 级绿、4~6 蓝、7~9 紫、10~12 金（每档三级，老玩家 10 级金卡不掉档）。
         // 字卡页、详情页、局内棋盘和炮弹都按这一份上色，玩家在哪儿看到的都是同一个档。
         public enum Tier { None, Green, Blue, Purple, Gold }
 
         public static Tier TierOf(int level) =>
-            level >= MaxLevel ? Tier.Gold
+            level >= 10 ? Tier.Gold
             : level >= 7 ? Tier.Purple
             : level >= 4 ? Tier.Blue
             : level >= 1 ? Tier.Green

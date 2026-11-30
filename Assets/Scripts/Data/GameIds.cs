@@ -41,7 +41,11 @@ namespace InkLine
         Heng,
         Sao,
         Wealth,
-        Guard
+        Guard,
+        // 第十七～十九章（昆仑、星河、天阙）：单字「镜」，终章成词「天罚」（天 + 罚）。
+        Mirror,
+        Tian,
+        Fa
     }
 
     public enum CardWake
@@ -59,7 +63,8 @@ namespace InkLine
         Knockback,
         Cleave,
         Crush,
-        Sweep
+        Sweep,
+        HeavenPunish
     }
 
     public enum EnemyId
@@ -109,7 +114,13 @@ namespace InkLine
         Drummer,
         Imp,
         BossJudge,
-        BossAbyss
+        BossAbyss,
+        // 第十七～十九章：昆仑符卫、星河踏星卫，以及玄镜仙官、司命星君、昊天墨圣三章首领。
+        RuneGuard,
+        StarStepper,
+        BossMirror,
+        BossStar,
+        BossCelestial
     }
 
     public enum CellTerrain
@@ -117,7 +128,8 @@ namespace InkLine
         None = 0,
         Inkwell = 1,   // 灵砚格：落在此格的字星级 +1（可突破 ★4 极意）
         Crystal = 2,   // 墨晶矿：本列炮弹穿过时顺手敲击，敲碎爆金币并白送一张 ★2 字
-        Stele = 3      // 古碑格：开局预刻好字，可喂同字升星但不能被异字顶掉
+        Stele = 3,     // 古碑格：开局预刻好字，可喂同字升星但不能被异字顶掉
+        Nexus = 4      // 星璇共鸣格：盘面成对共鸣，炮弹飞经其一时激发配对格齐射一发星璇幻弹
     }
 
     public static class EnemyIds
@@ -127,7 +139,8 @@ namespace InkLine
         public static bool IsBoss(EnemyId id) =>
             (id >= EnemyId.BossDrum && id <= EnemyId.BossKing)
             || (id >= EnemyId.BossShade && id <= EnemyId.BossBell)
-            || (id >= EnemyId.BossJudge && id <= EnemyId.BossAbyss);
+            || (id >= EnemyId.BossJudge && id <= EnemyId.BossAbyss)
+            || (id >= EnemyId.BossMirror && id <= EnemyId.BossCelestial);
     }
 
     public readonly struct CardDef

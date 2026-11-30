@@ -20,7 +20,8 @@ namespace InkLine
 
         public static bool Owns(ShotMods m) =>
             m.Word == WordId.InstantKill || m.Word == WordId.Cleave
-            || m.Word == WordId.Knockback || m.Word == WordId.Sweep;
+            || m.Word == WordId.Knockback || m.Word == WordId.Sweep
+            || m.Word == WordId.HeavenPunish;
 
         public void Sync(BulletActor b)
         {
@@ -45,7 +46,29 @@ namespace InkLine
                 case WordId.InstantKill: Kill(b.Pos, dir, born); break;
                 case WordId.Cleave: Cleave(b.Pos, dir, born); break;
                 case WordId.Sweep: Sweep(b.Pos, dir, b.Mods.HeavySweep, born); break;
+                case WordId.HeavenPunish: Heaven(b.Pos, dir, b.Mods.NineThunder, born); break;
                 default: Knock(b.Pos, dir, ang, born); break;
+            }
+        }
+
+        void Heaven(Vector2 pos, Vector2 dir, bool nineThunder, float born)
+        {
+            float t = _age;
+            float len = (nineThunder ? 1.65f : 1.42f) * born;
+            Fit(_body, WordFx.Art("heaven_sword"), len, Color.white);
+            _body.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+            _body.transform.localPosition = new Vector3(0f, -len * 0.12f, 0f);
+            Color glowC = nineThunder ? WordFx.Violet : InkTheme.GoldHi;
+            Soft(_halo, glowC, new Vector2(0.95f, 1.85f) * born * (1f + 0.08f * Mathf.Sin(t * 18f)), 0.52f, -0.15f);
+            Soft(_hot, Color.white, new Vector2(0.22f, 1.0f) * born, 0.55f, -0.05f);
+            Glint(len * 0.34f, 0.44f, InkTheme.GoldHi);
+            for (int i = 0; i < Ghosts; i++) _ghost[i].enabled = false;
+            if (t >= _fxAt)
+            {
+                _fxAt = t + 0.045f;
+                Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.28f, 0.28f);
+                WordFx.Spark(pos - dir * 0.45f + side, -dir * Random.Range(0.8f, 1.8f) + side,
+                    Random.Range(0.16f, 0.26f), Random.value < 0.5f ? InkTheme.GoldHi : WordFx.Lilac, 0.28f);
             }
         }
 
@@ -303,6 +326,30 @@ namespace InkLine
                 case WordId.Cleave: _pool.Slash(h); break;
                 case WordId.Knockback: _pool.PinKnock(h); break;
                 case WordId.Sweep: _pool.SweepWave(h); break;
+                case WordId.HeavenPunish: _pool.HeavenStrike(h); break;
+            }
+        }
+
+        // 天罚命中：从目标头顶垂直劈落紫金天雷巨剑，炸开十字雷芒与电弧火花。
+        void HeavenStrike(WordHit h)
+        {
+            Vector2 at = Seen(h.Target);
+            bool nine = h.Step > 0;
+            float tall = nine ? 2.85f : 2.35f;
+            Add("heaven_sword", at + Vector2.up * 1.35f, Vector2.down * 8.5f,
+                new Vector2(tall * 0.68f, tall), new Vector2(tall * 0.76f, tall * 1.05f), 0.28f,
+                Color.white, 1f, 0f, 0f, false, 16);
+            Add("heaven_sword", at + Vector2.up * 0.35f, Vector2.zero,
+                new Vector2(tall * 0.78f, tall * 1.1f), new Vector2(tall * 0.92f, tall * 1.2f), 0.24f,
+                nine ? Lilac : InkTheme.GoldHi, 0.72f, 0f, 0f, true, 17);
+            Ring(at, 0f, 0.55f, nine ? 2.3f : 1.75f, 0.30f, nine ? Lilac : InkTheme.GoldHi);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * (Mathf.PI * 2f / 12f);
+                Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                Add("dart_spark", at + dir * 0.18f, dir * Random.Range(2.0f, 4.0f),
+                    Vector2.one * 0.26f, Vector2.one * 0.05f, 0.28f,
+                    i % 2 == 0 ? InkTheme.GoldHi : Lilac, 1f, a * Mathf.Rad2Deg, Random.Range(-260f, 260f), true, 17);
             }
         }
 

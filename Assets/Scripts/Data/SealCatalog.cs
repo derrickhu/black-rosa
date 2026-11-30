@@ -136,7 +136,7 @@ namespace InkLine
 
         static bool HasKeep(int key) =>
             key == (int)CardId.Split || key == (int)CardId.Pierce || key == (int)CardId.Explode
-            || key == KeyOf(WordId.Cleave);
+            || key == (int)CardId.Mirror || key == KeyOf(WordId.Cleave);
 
         public static bool Allowed(int key, SealType t)
         {
@@ -351,7 +351,7 @@ namespace InkLine
             int pct = Mathf.RoundToInt(v * 100f);
             if (t == SealType.Luck) amount = "×" + v.ToString("0.0#");
             else if (splash) amount = v.ToString("0.0#") + " 格";
-            else if (t == SealType.Keep && key != (int)CardId.Explode) amount = "-" + pct + "%";
+            else if (t == SealType.Keep && key != (int)CardId.Explode && key != (int)CardId.Mirror) amount = "-" + pct + "%";
             else amount = "+" + pct + "%";
         }
 
@@ -388,6 +388,7 @@ namespace InkLine
                     {
                         case CardId.Split: return "裂弹衰减";
                         case CardId.Pierce: return "穿透衰减";
+                        case CardId.Mirror: return "镜影份额";
                         default: return "溅射份额";
                     }
                 default: return "";
@@ -406,6 +407,7 @@ namespace InkLine
                     case WordId.Cleave: return "每跳伤害";
                     case WordId.Crush: return "追加伤害";
                     case WordId.Sweep: return "刀波伤害";
+                    case WordId.HeavenPunish: return "天雷伤害";
                     default: return "强度";
                 }
             }
@@ -433,6 +435,7 @@ namespace InkLine
                 case CardId.Pierce: return "穿透伤害";
                 case CardId.Rebound: return "折返伤害";
                 case CardId.Explode: return "爆炸伤害";
+                case CardId.Mirror: return "镜影伤害";
                 default: return "强度";
             }
         }
@@ -494,6 +497,7 @@ namespace InkLine
             {
                 case CardId.Split: return "裂弹的伤害衰减变少";
                 case CardId.Pierce: return "每穿一只的伤害衰减变少";
+                case CardId.Mirror: return "折射镜影弹继承的伤害份额变高";
                 default: return "爆炸溅到周围的伤害份额变高";
             }
         }
@@ -510,6 +514,7 @@ namespace InkLine
                     case WordId.Cleave: return "每一跳的伤害提高";
                     case WordId.Crush: return "按当前生命追加的那段伤害提高";
                     case WordId.Sweep: return "横扫刀波的伤害提高";
+                    case WordId.HeavenPunish: return "天罚巨剑与落雷的伤害提高";
                     default: return "";
                 }
             }
@@ -537,6 +542,7 @@ namespace InkLine
                 case CardId.Pierce: return "每一段穿透的伤害提高";
                 case CardId.Rebound: return "折返那一程的伤害提高";
                 case CardId.Explode: return "爆炸伤害提高";
+                case CardId.Mirror: return "折射镜影分身弹的伤害提高";
                 default: return "";
             }
         }

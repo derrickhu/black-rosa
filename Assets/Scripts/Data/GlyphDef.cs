@@ -51,7 +51,9 @@ namespace InkLine
         // 第二幕后加的组合：鬼火、失魂、风火轮、穿云箭、定海针。接在最后。
         FormGhostFire, FormSoul, FormFireWheel, FormCloudArrow, FormNeedle,
         // 第十五、十六章：横扫与两套新三字诀。
-        FormSweep, FormBladeStorm, FormHeavySweep
+        FormSweep, FormBladeStorm, FormHeavySweep,
+        // 第十七～十九章：惊鸿镜、天罚、破军星陨、九霄神雷。
+        FormShockMirror, FormHeavenPunish, FormStarMeteor, FormNineThunder
     }
 
     // 三档数值。星只放大数字，★3 才允许加新动词。
@@ -352,7 +354,16 @@ namespace InkLine
                 Move = new Tri(0.25f, 0.40f, 0.60f), Time = new Tri(0.25f),
                 Count = new Tri(1f, 2f, 3f),
                 Halo = ShotFx.HaloGold, Hit = HitFx.Knock
-            }
+            },
+            // ---- 第十七～十九章：镜（斜折射分身弹）、天罚（天+罚） ----
+            new GlyphDef
+            {
+                Id = CardId.Mirror, Family = GlyphFamily.Ballistic,
+                Power = new Tri(0.65f, 0.85f, 1.10f),
+                Trail = ShotFx.TrailRebound, Hit = HitFx.Ice
+            },
+            new GlyphDef { Id = CardId.Tian, Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder },
+            new GlyphDef { Id = CardId.Fa, Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder }
         };
 
         static readonly WordDef[] Words =
@@ -401,6 +412,16 @@ namespace InkLine
                 Count = new Tri(3f, 5f, 6f),
                 Damage = new Tri(0.75f, 0.95f, 1.20f),
                 Form = ShotFx.FormSweep, Hit = HitFx.Cleave
+            },
+            // 天罚：每 4 发蓄满一次，劈落紫金天雷巨剑碎除 1 层盾、按已损生命追加斩杀，并向周身十字落雷溅射。
+            new WordDef
+            {
+                Id = WordId.HeavenPunish, Charge = 4,
+                Damage = new Tri(1.40f, 1.85f, 2.40f),
+                ExecuteHp = new Tri(0.12f, 0.16f, 0.22f),
+                ExecuteBoss = new Tri(0.04f, 0.055f, 0.07f),
+                Decay = new Tri(0.72f),
+                Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder
             }
         };
 

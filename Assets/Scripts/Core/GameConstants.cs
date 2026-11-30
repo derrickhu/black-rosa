@@ -40,7 +40,7 @@ namespace InkLine
         {
             string[] n =
             {
-                "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六"
+                "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九"
             };
             if (chapter < 0 || chapter >= n.Length) return (chapter + 1).ToString();
             return n[chapter];
@@ -66,7 +66,7 @@ namespace InkLine
         // 加章节必须同时改云函数通关榜上限：blackrosa-api/lib/rank.js 的 DEFAULT_MAX_CLEARED
         // 等于这里的 StageCount。漏了的话，超过旧上限的关数上报会被拒绝，榜停在旧关数。
         public const int ChapterSize = 9;
-        public const int Chapters = 16;
+        public const int Chapters = 19;
         public const int StageCount = ChapterSize * Chapters;
 
         // 局外：体力。每关进关都收 2 点，章末关也一样，失败不退。见 MetaProgress.StageCost。
@@ -117,7 +117,7 @@ namespace InkLine
         public const int ItemSlots = 8;
         public const int ItemSlotClosed = -2;
         public static readonly int[] ItemSlotChapter = {
-            -1, -1, -1, -1, -1, 15, ItemSlotClosed, ItemSlotClosed
+            -1, -1, -1, -1, -1, 15, 18, ItemSlotClosed
         };
 
         public const float WorldHalfHeight = 8f;

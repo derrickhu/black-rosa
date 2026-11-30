@@ -53,7 +53,10 @@ namespace InkLine
             new SignaturePair { A = CardId.Shadow, B = CardId.Fire, Name = "鬼火",
                 Form = ShotFx.FormGhostFire, Note = "影弹的灼烧按满额算" },
             new SignaturePair { A = CardId.Seal, B = CardId.Confuse, Name = "失魂",
-                Form = ShotFx.FormSoul, Note = "迷惑时间 +50%，这段里技能也封着" }
+                Form = ShotFx.FormSoul, Note = "迷惑时间 +50%，这段里技能也封着" },
+            // 第十七章：昆仑玄镜秘卷。
+            new SignaturePair { A = CardId.Mirror, B = CardId.Thunder, Name = "惊鸿镜",
+                Form = ShotFx.FormShockMirror, Note = "镜影折射弹必带雷暴短晕，电弧连带数 +1" }
         };
 
         public static bool Lit(ShotMods m, int index)
@@ -136,6 +139,11 @@ namespace InkLine
                 m.ScaleTime(StatusKind.Confuse, 1.5f);
                 float t = m.StatusTime(StatusKind.Confuse);
                 if (t > 0f) m.AddStatus(new StatusHit { Kind = StatusKind.Seal, Time = t });
+            }
+            if (Lit(m, CardId.Mirror, CardId.Thunder))              // 惊鸿镜
+            {
+                m.ShockMirror = true;
+                m.WidenStatus(StatusKind.Stun, 1, 1.15f);
             }
             SignatureTrios.Apply(m);
         }

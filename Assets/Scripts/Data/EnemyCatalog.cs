@@ -114,7 +114,7 @@ namespace InkLine
     public static class EnemyCatalog
     {
         // 给按 EnemyId 索引的数组用，加怪时跟着枚举一起长。
-        public const int IdCount = (int)EnemyId.BossAbyss + 1;
+        public const int IdCount = (int)EnemyId.BossCelestial + 1;
 
         public static string Name(EnemyId id)
         {
@@ -155,6 +155,11 @@ namespace InkLine
                 case EnemyId.Imp: return "污墨童";
                 case EnemyId.BossJudge: return "判官";
                 case EnemyId.BossAbyss: return "魔尊";
+                case EnemyId.RuneGuard: return "符卫";
+                case EnemyId.StarStepper: return "踏星卫";
+                case EnemyId.BossMirror: return "玄镜仙官";
+                case EnemyId.BossStar: return "司命星君";
+                case EnemyId.BossCelestial: return "昊天墨圣";
                 default: return "墨丁";
             }
         }
@@ -198,6 +203,11 @@ namespace InkLine
                 case EnemyId.Imp: return "倒下时溅一抹浮墨蒙住同列一格，连开三炮就冲刷干净；被封着打倒则溅不出墨。";
                 case EnemyId.BossJudge: return "魔城章底。每隔数秒落一枚朱砂劫印，滑炮将其击碎即可反噬判官重创并爆出金币。";
                 case EnemyId.BossAbyss: return "第二幕压轴魔尊。半血开启渊墨护壁削弱散弹，任一成词或秘卷大招命中即破盾大硬直、受创剧增。";
+                case EnemyId.RuneGuard: return "昆仑符卫。入场自带金符盾，护盾在身时替周围同伴减免范围伤害；敲碎符盾瞬间反震周围敌群眩晕。";
+                case EnemyId.StarStepper: return "星河轻骑。半血时若未被定身或封技，会踏星瞬步闪向较空的邻列并挣脱减速。";
+                case EnemyId.BossMirror: return "昆仑章底。周期立起玄冰宝镜减免正面弹雨，同时在侧翼亮起破镜阵眼；滑炮或借「镜」折射击碎阵眼即破镜反噬仙官重创！";
+                case EnemyId.BossStar: return "星河章底。周期召落缓降坠星，限时射碎坠星可反噬星君并爆金币；放任坠星落进盘面则会短暂冰封一格。";
+                case EnemyId.BossCelestial: return "天阙终章首领。七成半与四成血量时开启昊天星劫阵并浮现三枚天劫星印，限时轰碎星印即可破劫反噬墨圣并触发全炮台狂暴连射！";
                 default: return "一团墨。";
             }
         }
@@ -224,6 +234,11 @@ namespace InkLine
             if (d.Id == EnemyId.Imp) parts.Add("亡语浮墨蒙一格（开火即净）");
             if (d.Id == EnemyId.BossJudge) parts.Add("落朱砂劫印（击碎反噬掉血）");
             if (d.Id == EnemyId.BossAbyss) parts.Add("半血渊墨护壁（成词或秘卷破盾硬直）");
+            if (d.Id == EnemyId.RuneGuard) parts.Add("符盾护同伴（碎盾反震眩晕）");
+            if (d.Id == EnemyId.StarStepper) parts.Add("半血踏星换列解减速");
+            if (d.Id == EnemyId.BossMirror) parts.Add("立玄冰宝镜（击碎侧翼阵眼反噬）");
+            if (d.Id == EnemyId.BossStar) parts.Add("召坠星靶标（射碎反噬爆金）");
+            if (d.Id == EnemyId.BossCelestial) parts.Add("昊天星劫阵（破三星印反噬狂暴）");
             return parts.Count == 0 ? "没有特别的本事" : string.Join(" · ", parts);
         }
 
@@ -256,6 +271,7 @@ namespace InkLine
                 case EnemyId.Splitter:
                 case EnemyId.Shade:
                 case EnemyId.Imp:
+                case EnemyId.StarStepper:
                     return 2;
                 default:
                     return 1;
@@ -391,6 +407,19 @@ namespace InkLine
                         boss: true, strafe: true, shield: true);
                 case EnemyId.BossAbyss:     // 十六章底 · 魔尊：半血渊墨护壁，成词或秘卷破盾大硬直
                     return new EnemyDef(id, 420f, 0.17f, 38, 9.8f, 0.76f,
+                        boss: true, shield: true, armor: 1f, noKnock: true);
+                case EnemyId.RuneGuard:     // 十七章 · 符卫：符盾替同伴减免范围伤，破盾反震周围眩晕
+                    return new EnemyDef(id, 20f, 0.35f, 7, 0.46f, 0.33f, shield: true);
+                case EnemyId.StarStepper:   // 十八章 · 踏星卫：半血踏星瞬步闪向空列并解减速
+                    return new EnemyDef(id, 11f, 0.68f, 5, 0.36f, 0.26f);
+                case EnemyId.BossMirror:    // 十七章底 · 玄镜仙官：立玄冰镜并亮侧翼阵眼，击碎阵眼反噬硬直
+                    return new EnemyDef(id, 480f, 0.18f, 40, 10.4f, 0.72f,
+                        boss: true, shield: true, strafe: true);
+                case EnemyId.BossStar:      // 十八章底 · 司命星君：召缓降坠星，射碎反噬爆金
+                    return new EnemyDef(id, 540f, 0.17f, 42, 11.0f, 0.74f,
+                        boss: true, armor: 1f, strafe: true);
+                case EnemyId.BossCelestial: // 十九章底 · 昊天墨圣：两段昊天星劫阵，碎三星印反噬并赐全炮狂暴
+                    return new EnemyDef(id, 640f, 0.16f, 48, 12.2f, 0.78f,
                         boss: true, shield: true, armor: 1f, noKnock: true);
 
                 default:

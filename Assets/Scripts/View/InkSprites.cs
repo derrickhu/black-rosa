@@ -91,6 +91,11 @@ namespace InkLine
                 case EnemyId.Imp: return "imp";
                 case EnemyId.BossJudge: return "boss_judge";
                 case EnemyId.BossAbyss: return "boss_abyss";
+                case EnemyId.RuneGuard: return "rune_guard";
+                case EnemyId.StarStepper: return "star_stepper";
+                case EnemyId.BossMirror: return "boss_mirror";
+                case EnemyId.BossStar: return "boss_star";
+                case EnemyId.BossCelestial: return "boss_celestial";
                 default: return "walker";
             }
         }
@@ -136,6 +141,9 @@ namespace InkLine
                 case CardId.Sao: return "sao";
                 case CardId.Wealth: return "wealth";
                 case CardId.Guard: return "guard";
+                case CardId.Mirror: return "mirror";
+                case CardId.Tian: return "tian";
+                case CardId.Fa: return "fa";
                 default: return "fire";
             }
         }

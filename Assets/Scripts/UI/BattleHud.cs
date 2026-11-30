@@ -289,9 +289,14 @@ namespace InkLine
             float gridTop = WorldToCanvas(_layer, new Vector3(0f, FieldLayout.GridTop, 0f)).y + h * 0.5f;
             float gridRight = WorldToCanvas(_layer, new Vector3(FieldLayout.FieldWidth * 0.5f, 0f, 0f)).x + w * 0.5f;
             float room = w - gridRight;
-            _keyFit = Mathf.Min(KeyW, Mathf.Max(52f, room - 8f));
-            _keySide = Mathf.Max(4f, room - _keyFit - 4f);
             _keyY0 = Mathf.Max(ScreenFit.BottomPad + 16f + RowH + 12f, gridTop + 8f);
+            float pad = ScreenFit.TopPad;
+            float top = pad <= 36.1f ? 10f : pad;
+            float topCeil = h - (top + Gear + 6f + ReadH + 12f);
+            int maxShown = Mathf.Max(1, GameConstants.ItemSlots - 1);
+            float vFit = (topCeil - _keyY0 - (maxShown - 1) * KeyGap) / maxShown;
+            _keyFit = Mathf.Min(KeyW, Mathf.Max(46f, Mathf.Min(room - 8f, vFit)));
+            _keySide = Mathf.Max(4f, room - _keyFit - 4f);
             float scale = _keyFit / KeyW;
             for (int i = 0; i < Keys.Length; i++)
             {

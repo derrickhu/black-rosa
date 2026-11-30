@@ -383,6 +383,7 @@ namespace InkLine
                     DamageJudgeSeal(i, 2);
                 }
             }
+            DamageAct3TargetsInArea(hit.Pos, Mathf.Max(halfW, bandY + 0.4f), 2, b);
         }
 
         // 万剑归宗：折返时索敌场上当前血量最高的目标。
