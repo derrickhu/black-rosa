@@ -183,6 +183,30 @@ namespace InkLine
                     CueOr("hit_wind", "hit", 0.80f, 0.08f, 1.12f);
                     Cue("hit_ice", 0.65f, 0.08f, 0.04f, 1.16f);
                     break;
+                case PairFx.BladeStorm:
+                    HeroDuck(0.18f);
+                    CueOr("sfx_riposte", "hit_blade", 0.96f, 0.08f, Random.Range(1.06f, 1.16f));
+                    CueOr("spell", "hit_wind", 0.72f, 0.10f, 1.18f);
+                    break;
+                case PairFx.HeavySweep:
+                    HeroDuck(0.24f);
+                    CueOr("spell", "hit_blade", 0.98f, 0.12f, 0.90f);
+                    CueOr("hit_heavy", "boom", 0.86f, 0.12f, 0.94f);
+                    break;
+                case PairFx.StarMeteor:
+                    HeroDuck(0.26f);
+                    CueOr("sfx_collapse", "hit_heavy", 1.0f, 0.14f, Random.Range(0.92f, 1.00f));
+                    CueOr("boom", "hit_thud", 0.84f, 0.14f, 0.88f);
+                    break;
+                case PairFx.NineThunder:
+                    HeroDuck(0.28f);
+                    CueOr("sfx_thundercut", "hit_zap", 1.0f, 0.14f, Random.Range(0.86f, 0.96f));
+                    CueOr("sfx_needle", "boom", 0.86f, 0.14f, 0.92f);
+                    break;
+                case PairFx.ShockMirror:
+                    Cue("hit_ice", 0.86f, 0.07f, 0.04f, 1.14f);
+                    CueOr("hit_zap", "chime", 0.82f, 0.08f, 1.12f);
+                    break;
             }
         }
         public static void ItemFire(float pitch) => CueOr("item_fire", "spell", 0.8f, 0.12f, pitch);

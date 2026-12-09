@@ -75,7 +75,7 @@ namespace InkLine
         static readonly Color ThunderCore = InkTheme.Hex("EDEBFF");
 
         enum Slot { Fire, Thunder, Wind, Stun, Explode, Ice, Water, Poison, Earth, Pierce,
-            Gold, Heavy, Wood, Confuse, Split, Accel, Track, Word, Break, Gather, Rebound, Count }
+            Gold, Heavy, Wood, Confuse, Split, Accel, Track, Word, Break, Gather, Rebound, Mirror, Count }
 
         readonly float[] _acc = new float[(int)Slot.Count];
         int _n;
@@ -126,6 +126,7 @@ namespace InkLine
             Run(m.Star(CardId.Break), Slot.Break, 0.13f, d);
             Run(m.Star(CardId.Gather), Slot.Gather, 0.14f, d);
             Run(m.Star(CardId.Rebound), Slot.Rebound, 0.09f, d);
+            Run(m.Star(CardId.Mirror), Slot.Mirror, 0.13f, d);
             Run(_word != WordId.None ? 1 : 0, Slot.Word, _word == WordId.Knockback ? 0.30f : 0.12f, d);
         }
 
@@ -189,6 +190,7 @@ namespace InkLine
                 case Slot.Break: Break(s); break;
                 case Slot.Gather: Gather(s); break;
                 case Slot.Rebound: Rebound(s); break;
+                case Slot.Mirror: Mirror(s); break;
             }
         }
 
@@ -295,7 +297,26 @@ namespace InkLine
                     E(SparkKind.Shard, Back(0.10f, 0.12f), -_dir * R(0.4f, 0.8f) + _side * R(-0.8f, 0.8f), 0.34f, 0.15f,
                         WordHi, InkTheme.Word, R(-400f, 400f), 2f, false, 7f, 0);
                     break;
+                case WordId.Sweep:
+                    E(SparkKind.Crescent, Back(0.08f, 0.18f), -_dir * R(0.5f, 1.0f) + _side * R(-0.9f, 0.9f), 0.24f, 0.17f,
+                        WordHi, InkTheme.Fire, (_n % 2 == 0 ? -1f : 1f) * 640f, 2.5f);
+                    break;
+                case WordId.HeavenPunish:
+                    E(SparkKind.Bolt, Back(0.12f, 0.14f), -_dir * 0.35f + _side * R(-0.5f, 0.5f), 0.12f, 0.18f,
+                        ThunderCore, InkTheme.Violet);
+                    if (_n % 2 == 0)
+                        E(SparkKind.Spark, Back(0.08f, 0.14f), _side * R(-1.2f, 1.2f) - _dir * 0.4f, 0.20f, 0.09f,
+                            WordHi, InkTheme.Violet, 480f, 3.5f);
+                    break;
             }
+        }
+
+        // 镜：折射冰晶棱片，读作「会分出镜影折射」。
+        void Mirror(int s)
+        {
+            float side = _n % 2 == 0 ? 1f : -1f;
+            E(SparkKind.Diamond, Back(0.08f, 0.12f), _side * side * R(0.6f, 1.1f) - _dir * 0.35f, 0.28f,
+                0.11f + 0.015f * s, InkTheme.IceHi, InkTheme.Teal, R(-260f, 260f), 2.5f, false, 0f, 1);
         }
 
         // 破：砖红碎片往两边崩。有发光弹体之后这一层不再掉，免得和光效叠成两套。
@@ -421,6 +442,8 @@ namespace InkLine
             if (m.Has(CardId.Strike) || m.Has(CardId.Back)) return WordId.Knockback;
             if (m.Has(CardId.Link) || m.Has(CardId.Slash)) return WordId.Cleave;
             if (m.Has(CardId.Qian) || m.Has(CardId.Jun)) return WordId.Crush;
+            if (m.Has(CardId.Heng) || m.Has(CardId.Sao)) return WordId.Sweep;
+            if (m.Has(CardId.Tian) || m.Has(CardId.Fa)) return WordId.HeavenPunish;
             return WordId.None;
         }
 
@@ -545,7 +568,7 @@ namespace InkLine
         {
             CardId.Explode, CardId.Fire, CardId.Ice, CardId.Water, CardId.Poison, CardId.Earth,
             CardId.Thunder, CardId.Wind, CardId.Stun, CardId.Gold, CardId.Wood, CardId.Confuse,
-            CardId.Break, CardId.Gather, CardId.Pierce, CardId.Accel, CardId.Track, CardId.Rebound, CardId.Split
+            CardId.Break, CardId.Gather, CardId.Mirror, CardId.Pierce, CardId.Accel, CardId.Track, CardId.Rebound, CardId.Split
         };
 
         public static Color Tone(ShotMods m, ShotView v)

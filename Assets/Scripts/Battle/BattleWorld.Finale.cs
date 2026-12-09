@@ -297,7 +297,7 @@ namespace InkLine
             if (e.AbyssVortex <= 0f) return 1f;
             bool powerShot = m.Word != WordId.None
                 || ShotLook.Signature(m) != ShotFx.None
-                || m.FireWheel || m.Pin || m.BladeStorm || m.HeavySweep
+                || m.FireWheel || m.Pin || m.BladeStorm || m.HeavySweep || m.StarMeteor || m.NineThunder
                 || (from == HitSource.Arrow && m.Has(CardId.Pierce));
             if (powerShot)
             {
@@ -331,24 +331,31 @@ namespace InkLine
             return 0.5f;
         }
 
-        // 横扫命中：劈出跨列弧月刀波，断岳横江时额外震退整排并定身。
+        // 横扫命中：劈出跨列弧月刀波，断岳横江时走 PairFxView 多段赤金裂地重斩并震退整排。
         void StrikeSweep(BulletActor b, EnemyActor hit)
         {
             ShotMods m = b.Mods;
             int cols = Mathf.Max(3, m.SweepCols);
-            WordHits.Add(new WordHit
+            float halfW = (cols * 0.5f + (m.HeavySweep ? 0.45f : 0.15f)) * GameConstants.CellWidth;
+            if (m.HeavySweep)
             {
-                Word = WordId.Sweep,
-                Target = hit,
-                From = b.Pos,
-                Step = cols + (m.HeavySweep ? 1 : 0)
-            });
-            AudioBus.Spell(m.HeavySweep ? 0.92f : 1.12f);
+                PairPop(PairFx.HeavySweep, hit.Pos, halfW);
+            }
+            else
+            {
+                WordHits.Add(new WordHit
+                {
+                    Word = WordId.Sweep,
+                    Target = hit,
+                    From = b.Pos,
+                    Step = cols
+                });
+                AudioBus.Spell(1.12f);
+            }
             AddShake(m.HeavySweep ? 0.26f : 0.15f);
             ShowFloat(hit.Pos + Vector2.up * 0.36f, m.HeavySweep ? "断岳横江！" : "横扫！",
                 InkTheme.GoldHi, m.HeavySweep ? 1.42f : 1.22f);
 
-            float halfW = (cols * 0.5f + (m.HeavySweep ? 0.45f : 0.15f)) * GameConstants.CellWidth;
             float bandY = m.HeavySweep ? 0.95f : 0.72f;
             float waveDmg = m.BaseDamage * m.Decay * m.SweepShare;
 

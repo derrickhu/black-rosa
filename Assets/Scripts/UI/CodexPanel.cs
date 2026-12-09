@@ -269,10 +269,15 @@ namespace InkLine
             else if (e.Kind == CodexKind.Enemy)
                 Put(card, "art", InkSprites.Person((EnemyId)e.Index), 104f,
                     known ? Color.white : new Color(0.3f, 0.26f, 0.22f, 0.6f));
-            else if (e.Kind == CodexKind.Trio && e.Index == 1)
+            else if (e.Kind == CodexKind.Trio && SignatureTrios.All[e.Index].Form == ShotFx.FormCloudArrow)
                 ShowArt(card, CloudArrowFrames(), 104f, tint, 180f);
             else if (e.Kind == CodexKind.Trio)
-                ShowArt(card, TrioFrames(e.Index), 104f, tint, 0f, e.Index == 0 ? -160f : 0f);
+            {
+                ShotFx tForm = SignatureTrios.All[e.Index].Form;
+                float tSpin = tForm == ShotFx.FormFireWheel ? -160f
+                    : tForm == ShotFx.FormStarMeteor ? -135f : 0f;
+                ShowArt(card, TrioFrames(e.Index), 104f, tint, 0f, tSpin);
+            }
             else
             {
                 ShotFx pForm = SignaturePairs.All[e.Index].Form;
@@ -407,18 +412,22 @@ namespace InkLine
 
         public static Sprite TrioFrame(int trio)
         {
-            ShotFx form = trio == 0 ? ShotFx.FormFireWheel
-                : trio == 1 ? ShotFx.FormCloudArrow
-                : ShotFx.FormNeedle;
+            if (trio < 0 || trio >= SignatureTrios.All.Length) return null;
+            ShotFx form = SignatureTrios.All[trio].Form;
+            if (form == ShotFx.FormCloudArrow)
+            {
+                Sprite[] ca = CloudArrowFrames();
+                if (ca != null && ca.Length > 0 && ca[0] != null) return ca[0];
+            }
             string key = GlowShot.FormKey(form);
             return key != null ? GlowShot.Poster(key) : null;
         }
 
         public static Sprite[] TrioFrames(int trio)
         {
-            ShotFx form = trio == 0 ? ShotFx.FormFireWheel
-                : trio == 1 ? ShotFx.FormCloudArrow
-                : ShotFx.FormNeedle;
+            if (trio < 0 || trio >= SignatureTrios.All.Length) return null;
+            ShotFx form = SignatureTrios.All[trio].Form;
+            if (form == ShotFx.FormCloudArrow) return CloudArrowFrames();
             string key = GlowShot.FormKey(form);
             if (key == null) return null;
             int n = InkVfx.CountFrames(key + "_shot");

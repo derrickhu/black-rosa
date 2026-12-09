@@ -211,13 +211,14 @@ namespace InkLine
 
             if (_glow != null)
             {
-                // 发光/新卡通弹体：普通混合整张贴，统一缩到 112px 高居中，保证上下浮动绝不顶破 128px 预览窗。
+                // 发光/新卡通弹体：普通混合整张贴，统一缩到 112px 高居中，宽弧形（如断岳横江）限宽 190px，保证绝不顶破预览窗。
                 u.Body = Img(u.Root, _glow, Vector2.zero, 10f, Color.white);
                 float h = 112f;
                 float w = h * _glow.rect.width / Mathf.Max(1f, _glow.rect.height);
+                if (w > 190f) { h *= 190f / w; w = 190f; }
                 u.Body.rectTransform.sizeDelta = new Vector2(w, h);
                 u.Body.rectTransform.anchoredPosition = Vector2.zero;
-                if (_cloudArrow != null || _glowKey == "heaven" || _glowKey == "ninethunder")
+                if (_cloudArrow != null || _glowKey == "heaven")
                     u.Body.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
             }
             else if (_flat)
@@ -330,10 +331,16 @@ namespace InkLine
                     if (s != null) u.Body.sprite = s;
                     if (_glowKey == "firewheel")
                         u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -t * 360f);
+                    else if (_glowKey == "starmeteor")
+                        u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -t * 320f);
                     else if (_glowKey == "whirl")
                         u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -t * 280f);
                     else if (_glowKey == "collapse")
                         u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, t * 180f);
+                    else if (_glowKey == "heavysweep")
+                        u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 5.5f) * 3.5f);
+                    else if (_glowKey == "shockmirror")
+                        u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 9f) * 3f);
                     else if (_glowKey == "soul" || _glowKey == "ghostfire")
                         u.Body.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 7f) * 4f);
                 }

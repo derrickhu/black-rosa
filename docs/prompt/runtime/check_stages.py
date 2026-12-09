@@ -1001,6 +1001,125 @@ for i, body in enumerate(evt_cases[:3]):
 check(evt_rates[0] < evt_rates[1] < evt_rates[2] and evt_purses[0] < evt_purses[1] < evt_purses[2],
       "活动三档每秒血量和钱袋逐档上升")
 
+# ---------- 秘卷与三字诀品质门禁（严禁缩水） ----------
+# 每条二字秘卷 / 三字诀必须：
+#   1. 在 SignaturePairs / SignatureTrios 中声明唯一 ShotFx Form；
+#   2. 拥有专属 >=4 帧硬边卡通序列帧（*_shot_00..03.png 或 FlatBody 4 帧），严禁在 GlowShot.Art 中借用旧招/Boss 贴图；
+#   3. CodexPanel 按 Form 动态查表，禁止硬编码索引截断导致图标串成定海针；
+#   4. 每条三字诀及二幕起秘卷必须接入 PairFxView 专属多段演出与 AudioBus.PairTrigger；
+#   5. 每条三字诀标记均须纳入 ResolveAbyssVortex 破渊壁白名单。
+print("\n秘卷与三字诀品质门禁")
+VFX_DIR = os.path.join(REPO, "Assets", "Resources", "Art", "Vfx")
+pairs_src = read("Data", "SignaturePairs.cs")
+trios_src = read("Data", "SignatureTrios.cs")
+glow_src = read("View", "GlowShot.cs")
+vfx_src = read("View", "InkVfx.cs")
+codex_src = read("UI", "CodexPanel.cs")
+pairfx_src = read("View", "PairFxView.cs")
+audio_src = read("Core", "AudioBus.cs")
+finale_src = read("Battle", "BattleWorld.Finale.cs")
+importer_src = open(os.path.join(REPO, "Assets", "Editor", "InkArtImporter.cs"), encoding="utf-8").read()
+
+pair_entries = re.findall(r'Name\s*=\s*"([^"]+)"[^}]*?Form\s*=\s*ShotFx\.(\w+)', pairs_src, re.S)
+trio_entries = re.findall(r'Name\s*=\s*"([^"]+)"[^}]*?Form\s*=\s*ShotFx\.(\w+)', trios_src, re.S)
+trio_total = len(re.findall(r"new SignatureTrio\b", trios_src))
+pair_total = len(re.findall(r"new SignaturePair\b", pairs_src))
+check(len(trio_entries) == trio_total and trio_total >= 7,
+      f"三字诀全部 {len(trio_entries)}/{trio_total} 条均声明了专属 ShotFx.Form")
+check(len(pair_entries) == pair_total and pair_total >= 19,
+      f"二字秘卷全部 {len(pair_entries)}/{pair_total} 条均声明了专属 ShotFx.Form")
+
+all_forms = [f for _, f in pair_entries] + [f for _, f in trio_entries]
+dup_forms = sorted({f for f in all_forms if all_forms.count(f) > 1})
+check(not dup_forms, "全部秘卷/三字诀 ShotFx.Form 唯一无复用" if not dup_forms else f"存在重复 Form: {dup_forms}")
+
+# 解析 GlowShot.FormKey 和 InkVfx.Flat 映射
+form_keys = dict(re.findall(r'case ShotFx\.(\w+):\s*return\s*"([^"]+)";', glow_src))
+flat_map = {}
+for m in re.finditer(r'case ShotFx\.(\w+):\s*body\s*=\s*(?:Pair|Ramp|One)\("([^"]+)"', vfx_src):
+    flat_map[m.group(1)] = m.group(2)
+for m in re.finditer(r'case ShotFx\.(\w+):[^\n]*\n\s*body\s*=\s*new FlatBody\s*\{[^}]*Frames\s*=\s*"([^"]+)"', vfx_src, re.S):
+    flat_map[m.group(1)] = m.group(2)
+
+# 严禁 GlowShot.Art 把任意秘卷/三字诀 key 偷换重定向到旧图或 Boss 贴图
+art_body = re.search(r"public static Sprite Art\(string name\)(.*?)\n        \}", glow_src, re.S).group(1)
+bad_aliases = []
+for name, form in pair_entries + trio_entries:
+    key = form_keys.get(form)
+    if key and re.search(rf'"{re.escape(key)}_shot"', art_body):
+        bad_aliases.append(f"{name}({key}_shot)")
+check(not bad_aliases, "GlowShot.Art 未借用/偷换任何秘卷或三字诀弹体图"
+      if not bad_aliases else f"禁止借用旧图/Boss图: {bad_aliases}")
+
+# 检查每条秘卷与三字诀的 4 帧硬边序列帧是否在盘上齐备
+frame_gaps = []
+for kind, entries in (("秘卷", pair_entries), ("三字诀", trio_entries)):
+    for name, form in entries:
+        if form == "FormCloudArrow":
+            prefix = "cloud_arrow"
+        elif form in flat_map:
+            prefix = flat_map[form]
+        elif form in form_keys:
+            prefix = form_keys[form] + "_shot"
+        else:
+            frame_gaps.append(f"{kind}:{name}(缺 FormKey/Flat 映射)")
+            continue
+        frames = [i for i in range(4) if os.path.exists(os.path.join(VFX_DIR, f"{prefix}_{i:02d}.png"))]
+        if len(frames) < 4:
+            frame_gaps.append(f"{kind}:{name}({prefix}_00..03 仅有 {len(frames)} 帧)")
+check(not frame_gaps, f"全部 {len(pair_entries)} 秘卷 + {len(trio_entries)} 三字诀均具备 ≥4 帧专属硬边序列帧"
+      if not frame_gaps else f"缺专属 4 帧序列: {frame_gaps}")
+
+# 检查 CodexPanel 动态按 SignatureTrios.All[trio].Form 取图，杜绝硬编码落入定海针
+trio_frames_body = re.search(r"public static Sprite\[\] TrioFrames\(int trio\)(.*?)\n        \}", codex_src, re.S).group(1)
+check("SignatureTrios.All[trio].Form" in trio_frames_body and "trio == 0 ?" not in trio_frames_body,
+      "CodexPanel.TrioFrames 按 SignatureTrios.All[trio].Form 动态取图（无硬编码兜底）")
+
+check('path.Contains("_shot_")' in importer_src and 'path.EndsWith("_shot.png")' in importer_src,
+      "InkArtImporter 将全部 *_shot.png 与 *_shot_NN.png 锁为无压缩 flatVfx")
+
+# 检查每条三字诀及二幕起秘卷均有专属 PairFxView 演出与 AudioBus.PairTrigger
+play_body = re.search(r"public static void Play\(PairFx fx\)(.*?)\n        \}", pairfx_src, re.S).group(1)
+audio_pair_body = re.search(r"public static void PairTrigger\(int kind, float size\)(.*?)\n        \}", audio_src, re.S).group(1)
+form_to_pairfx = {
+    "FormFireWheel": "FireWheel",
+    "FormCloudArrow": "Cloud",
+    "FormNeedle": "Needle",
+    "FormBladeStorm": "BladeStorm",
+    "FormHeavySweep": "HeavySweep",
+    "FormStarMeteor": "StarMeteor",
+    "FormNineThunder": "NineThunder",
+    "FormCrumble": "Crumble",
+    "FormCollapse": "Collapse",
+    "FormWhirl": "Whirl",
+    "FormRiposte": "Riposte",
+    "FormGhostFire": "Ghost",
+    "FormSoul": "Soul",
+    "FormShockMirror": "ShockMirror",
+}
+pairfx_miss = []
+audio_miss = []
+# 所有三字诀 + 第二幕起（ThunderCut 之后的全部秘卷）均必须有专属 PairFxView 演出与音效
+act2_pairs = [e for i, e in enumerate(pair_entries) if i >= 12]
+for kind, entries in (("三字诀", trio_entries), ("二幕+秘卷", act2_pairs)):
+    for name, form in entries:
+        fx_const = form_to_pairfx.get(form, form.replace("Form", "", 1))
+        if f"case PairFx.{fx_const}:" not in play_body:
+            pairfx_miss.append(f"{kind}:{name}(PairFx.{fx_const})")
+        if f"case PairFx.{fx_const}:" not in audio_pair_body:
+            audio_miss.append(f"{kind}:{name}(PairFx.{fx_const})")
+check(not pairfx_miss, f"全部 {len(trio_entries)} 三字诀与 {len(act2_pairs)} 二幕+秘卷均接入 PairFxView 专属多段爆发"
+      if not pairfx_miss else f"PairFxView 漏接演出: {pairfx_miss}")
+check(not audio_miss, "全部三字诀与二幕+秘卷均接入 AudioBus.PairTrigger 专属音效"
+      if not audio_miss else f"AudioBus.PairTrigger 漏接音效: {audio_miss}")
+
+# 检查全部三字诀标记均已纳入 ResolveAbyssVortex 破渊壁名单
+trio_flags = re.findall(r"m\.(\w+)\s*=\s*true;", trios_src)
+abyss_body = re.search(r"float ResolveAbyssVortex\([^)]*\)(.*?)\n        \}", finale_src, re.S).group(1)
+abyss_miss = [fl for fl in trio_flags if f"m.{fl}" not in abyss_body]
+check(not abyss_miss, f"全部 {len(trio_flags)} 个三字诀标记均纳入 ResolveAbyssVortex 破渊壁"
+      if not abyss_miss else f"ResolveAbyssVortex 漏配三字诀: {abyss_miss}")
+
 # ---------- 明细表 ----------
 print("\n明细")
 print("  关     名字    格子                    格数  血倍   波  新字            关底")

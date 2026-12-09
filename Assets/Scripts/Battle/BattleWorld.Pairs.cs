@@ -55,6 +55,11 @@ namespace InkLine
         public const int Seal = 16;       // 封
         public const int Ghost = 17;      // 影弹
         public const int Soul = 18;       // 失魂
+        public const int BladeStorm = 19; // 万剑归宗：裂弹折返化剑齐聚主目标
+        public const int HeavySweep = 20; // 断岳横江：赤金双弧刀波劈裂整排
+        public const int StarMeteor = 21; // 破军星陨：破军金星坠砸裂地破甲
+        public const int NineThunder = 22;// 九霄神雷：紫金雷剑天降裂地起柱
+        public const int ShockMirror = 23;// 惊鸿镜：冰镜棱爆折射电弧
 
         public int Kind;
         public Vector2 A;

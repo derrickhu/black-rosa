@@ -19,6 +19,7 @@ public sealed class InkArtImporter : AssetPostprocessor
         // 靠命名认：弹体渐变 `<元素>_shot_NN`、命中 `hitv_*`、状态层 `burn_body_/ice_crust_/dot_*`。
         // `_shot_` 里那两条下划线是有意的 —— 它要排除旧的柔光单图 `shot_ice.png`。
         bool flatVfx = vfx && (path.Contains("_shot_")
+                               || path.EndsWith("_shot.png")
                                || path.Contains("/hitv_")
                                || path.Contains("/burn_body_")
                                || path.Contains("/ice_crust_")
@@ -27,8 +28,7 @@ public sealed class InkArtImporter : AssetPostprocessor
                                || path.EndsWith("/judge_seal.png")
                                || path.EndsWith("/heaven_sword.png")
                                || path.EndsWith("/mirror_eye.png")
-                               || path.EndsWith("/star_orb.png")
-                               || path.EndsWith("/shockmirror_shot.png"));
+                               || path.EndsWith("/star_orb.png"));
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;

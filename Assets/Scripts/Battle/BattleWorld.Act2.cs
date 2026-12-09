@@ -41,7 +41,7 @@ namespace InkLine
                 if (_bladeStormShoutCd <= 0f)
                 {
                     _bladeStormShoutCd = 0.35f;
-                    PairPop(PairFx.Riposte, b.Pos, b.Pos + aim, 1.15f);
+                    PairPop(PairFx.BladeStorm, b.Pos, mark != null ? mark.Pos : b.Pos + aim * 1.4f, 1.35f);
                     ShowFloat(b.Pos + Vector2.up * 0.24f, "万剑归宗", InkTheme.ReboundHi, 1.28f);
                 }
             }

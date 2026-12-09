@@ -54,21 +54,33 @@ namespace InkLine
         void Heaven(Vector2 pos, Vector2 dir, bool nineThunder, float born)
         {
             float t = _age;
-            float len = (nineThunder ? 1.65f : 1.42f) * born;
-            Fit(_body, WordFx.Art("heaven_sword"), len, Color.white);
-            _body.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-            _body.transform.localPosition = new Vector3(0f, -len * 0.12f, 0f);
-            Color glowC = nineThunder ? WordFx.Violet : InkTheme.GoldHi;
-            Soft(_halo, glowC, new Vector2(0.95f, 1.85f) * born * (1f + 0.08f * Mathf.Sin(t * 18f)), 0.52f, -0.15f);
-            Soft(_hot, Color.white, new Vector2(0.22f, 1.0f) * born, 0.55f, -0.05f);
-            Glint(len * 0.34f, 0.44f, InkTheme.GoldHi);
-            for (int i = 0; i < Ghosts; i++) _ghost[i].enabled = false;
+            float len = (nineThunder ? 1.72f : 1.42f) * born;
+            Sprite sp = nineThunder ? (GlowShot.Loop("ninethunder", t, _bid) ?? WordFx.Art("heaven_sword")) : WordFx.Art("heaven_sword");
+            Fit(_body, sp, len, Color.white);
+            // 九霄神雷专属序列帧剑尖原生朝上（0°），旧版天罚单图剑尖朝下需翻 180°。
+            _body.transform.localRotation = nineThunder ? Quaternion.identity : Quaternion.Euler(0f, 0f, 180f);
+            _body.transform.localPosition = new Vector3(0f, -len * 0.08f, 0f);
+            if (nineThunder)
+            {
+                // 硬边卡通平涂序列帧不垫大面积加色柔光（浅色宣纸上会冲白），改用锐利紫电三段残影 + 剑尖雷芒闪星。
+                _halo.enabled = false;
+                _hot.enabled = false;
+                Glint(len * 0.36f, 0.48f * (0.85f + 0.25f * Mathf.Abs(Mathf.Sin(t * 22f))), WordFx.Lilac);
+                Trail(sp, len * 0.90f, new Color(0.72f, 0.44f, 1f, 1f), 0.44f, -len * 0.08f, 0.05f, t * 20f);
+            }
+            else
+            {
+                Soft(_halo, InkTheme.GoldHi, new Vector2(0.95f, 1.85f) * born * (1f + 0.08f * Mathf.Sin(t * 18f)), 0.52f, -0.15f);
+                Soft(_hot, Color.white, new Vector2(0.22f, 1.0f) * born, 0.55f, -0.05f);
+                Glint(len * 0.34f, 0.44f, InkTheme.GoldHi);
+                for (int i = 0; i < Ghosts; i++) _ghost[i].enabled = false;
+            }
             if (t >= _fxAt)
             {
-                _fxAt = t + 0.045f;
-                Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.28f, 0.28f);
-                WordFx.Spark(pos - dir * 0.45f + side, -dir * Random.Range(0.8f, 1.8f) + side,
-                    Random.Range(0.16f, 0.26f), Random.value < 0.5f ? InkTheme.GoldHi : WordFx.Lilac, 0.28f);
+                _fxAt = t + (nineThunder ? 0.036f : 0.045f);
+                Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.30f, 0.30f);
+                WordFx.Spark(pos - dir * 0.42f + side, -dir * Random.Range(0.9f, 2.0f) + side * 1.4f,
+                    Random.Range(0.16f, 0.26f), Random.value < 0.5f ? InkTheme.GoldHi : WordFx.Violet, 0.26f);
             }
         }
 
@@ -79,23 +91,33 @@ namespace InkLine
             for (int i = 0; i < Ghosts; i++) _ghost[i].enabled = false;
         }
 
-        // 横扫：一道金黑弧月斩波，断岳横江时更宽更亮，身后拖金辉刀影与火星。
+        // 横扫：一道金黑弧月斩波，断岳横江时换专属赤金硬边序列帧刀波，去冲白柔光，拖赤金残影与火星。
         void Sweep(Vector2 pos, Vector2 dir, bool heavy, float born)
         {
             float t = _age;
-            float wide = (heavy ? 2.25f : 1.85f) * born * (1f + 0.05f * Mathf.Sin(t * 16f));
-            Fit(_body, WordFx.Art("sweep_arc"), wide, Color.white);
+            float wide = (heavy ? 2.38f : 1.85f) * born * (1f + 0.05f * Mathf.Sin(t * 16f));
+            Sprite sp = heavy ? (GlowShot.Loop("heavysweep", t, _bid) ?? WordFx.Art("sweep_arc")) : WordFx.Art("sweep_arc");
+            Fit(_body, sp, wide, Color.white);
             _body.transform.localPosition = new Vector3(0f, 0.10f, 0f);
-            Color glowC = heavy ? WordFx.Ember : InkTheme.Word;
-            Soft(_halo, glowC, new Vector2(wide * 1.2f, 0.95f) * born, 0.48f, -0.04f);
-            Soft(_hot, Color.white, new Vector2(wide * 0.65f, 0.22f) * born, 0.50f, 0.22f);
-            Glint(0.32f, 0.42f, InkTheme.GoldHi);
-            Trail(WordFx.Art("sweep_arc"), wide * 0.88f, InkTheme.GoldHi, 0.48f, 0.08f, 0f, 0f);
+            if (heavy)
+            {
+                _halo.enabled = false;
+                _hot.enabled = false;
+                Glint(0.36f, 0.46f, InkTheme.GoldHi);
+                Trail(sp, wide * 0.90f, new Color(1f, 0.50f, 0.18f, 1f), 0.46f, 0.06f, 0f, 0f);
+            }
+            else
+            {
+                Soft(_halo, InkTheme.Word, new Vector2(wide * 1.2f, 0.95f) * born, 0.48f, -0.04f);
+                Soft(_hot, Color.white, new Vector2(wide * 0.65f, 0.22f) * born, 0.50f, 0.22f);
+                Glint(0.32f, 0.42f, InkTheme.GoldHi);
+                Trail(sp, wide * 0.88f, InkTheme.GoldHi, 0.48f, 0.08f, 0f, 0f);
+            }
             if (t >= _fxAt)
             {
-                _fxAt = t + 0.055f;
-                Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.85f, 0.85f);
-                WordFx.Spark(pos + side, -dir * Random.Range(1.0f, 2.2f),
+                _fxAt = t + (heavy ? 0.042f : 0.055f);
+                Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.92f, 0.92f);
+                WordFx.Spark(pos + side, -dir * Random.Range(1.1f, 2.4f),
                     Random.Range(0.16f, 0.26f), Random.value < 0.5f ? InkTheme.GoldHi : WordFx.Ember, 0.26f);
             }
         }

@@ -312,7 +312,7 @@ namespace InkLine
                     Radius = 1.65f,
                     Chain = 3
                 });
-                Bursts.Add(new FxBurst { Pos = hit.Pos, Kind = HitFx.Thunder, Tint = InkTheme.ThunderHi, Scale = 0.92f });
+                PairPop(PairFx.ShockMirror, hit.Pos, hit.Pos + dir * 1.6f, 1.15f);
             }
             else
             {
@@ -367,9 +367,8 @@ namespace InkLine
             float shockDmg = (m.BaseDamage * m.MulDamage + m.AddDamage) * m.FinalMul * StudyMul(m) * 0.72f;
 
             ShowFloat(hit.Pos + Vector2.up * 0.40f, "破军星陨！", InkTheme.GoldHi, 1.32f);
-            Bursts.Add(new FxBurst { Pos = hit.Pos, Kind = HitFx.Heavy, Tint = InkTheme.GoldHi, Scale = 1.65f });
-            AudioBus.HitHeavy();
-            AddShake(0.22f);
+            PairPop(PairFx.StarMeteor, hit.Pos, radius);
+            AddShake(0.24f);
 
             hit.Vuln = Mathf.Max(hit.Vuln, vulnPower);
             hit.VulnTime = Mathf.Max(hit.VulnTime, vulnTime);
@@ -402,15 +401,22 @@ namespace InkLine
             ShotMods m = b.Mods;
             if (m.HeavenMul <= 0f || hit == null) return;
 
-            WordHits.Add(new WordHit
+            if (m.NineThunder)
             {
-                Word = WordId.HeavenPunish,
-                Target = hit,
-                From = b.Pos,
-                Step = m.NineThunder ? 1 : 0
-            });
-            AudioBus.Spell(m.NineThunder ? 0.88f : 1.04f);
-            AudioBus.Zap();
+                PairPop(PairFx.NineThunder, hit.Pos, 1.55f);
+            }
+            else
+            {
+                WordHits.Add(new WordHit
+                {
+                    Word = WordId.HeavenPunish,
+                    Target = hit,
+                    From = b.Pos,
+                    Step = 0
+                });
+                AudioBus.Spell(1.04f);
+                AudioBus.Zap();
+            }
             AddShake(m.NineThunder ? 0.30f : 0.20f);
             ShowFloat(hit.Pos + Vector2.up * 0.44f, m.NineThunder ? "九霄神雷！" : "天罚！",
                 InkTheme.GoldHi, m.NineThunder ? 1.48f : 1.28f);

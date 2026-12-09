@@ -11,9 +11,11 @@ namespace InkLine
     {
         readonly Dictionary<int, SpriteRenderer> _act3Targets = new Dictionary<int, SpriteRenderer>();
         readonly Dictionary<int, SpriteRenderer> _thunderPools = new Dictionary<int, SpriteRenderer>();
+        MaterialPropertyBlock _act3Mpb;
 
         void SyncAct3(BattleWorld w)
         {
+            if (_act3Mpb == null) _act3Mpb = new MaterialPropertyBlock();
             // 1) 机关靶标（破镜阵眼 / 坠星 / 天劫星印）
             _seen.Clear();
             Sprite mirrorSp = InkSprites.Load("Vfx/mirror_eye") ?? InkFx.SoftDisc();
@@ -42,18 +44,50 @@ namespace InkLine
             }
             Purge(_act3Targets);
 
-            // 2) 九霄神雷紫电雷池
+            // 2) 九霄神雷紫电雷池（采用硬边三色流光 Shader + 外圈旋转电环，浅色宣纸上清晰立得住）
             _seen.Clear();
             Sprite poolArt = InkFlowArt.VortexMask() ?? InkFx.SoftDisc();
+            Sprite ringArt = InkFlowArt.RingMask();
+            Color poolCore = InkTheme.Hex("F7F0FF");
+            Color poolMid = InkTheme.Hex("8A3DFF");
+            Color poolRim = InkTheme.Hex("200A42");
+            Color goldMid = InkTheme.Hex("FFC93C");
             for (int i = 0; i < w.ThunderPools.Count; i++)
             {
                 ThunderPoolActor p = w.ThunderPools[i];
                 _seen.Add(p.Id);
                 float fade = Mathf.Clamp01(p.Left / 0.45f);
-                float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 12f + p.Id);
-                Color c = new Color(0.54f, 0.42f, 1.0f, 0.46f * fade);
-                SpriteRenderer sr = Bind(_thunderPools, p.Id, poolArt, p.Pos, p.Radius * 1.95f * pulse, 2, c);
-                sr.transform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 110f);
+                float pulse = 1f + 0.05f * Mathf.Sin(Time.unscaledTime * 11f + p.Id);
+                float span = p.Radius * 2.05f * pulse;
+                float sUnit = poolArt != null ? Mathf.Max(0.01f, poolArt.bounds.size.x) : 1f;
+                SpriteRenderer sr = Bind(_thunderPools, p.Id, poolArt, p.Pos, span / sUnit, 2, Color.white);
+                sr.transform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 75f);
+                float dissolve = Mathf.Lerp(0.72f, 0.12f, fade);
+                InkFlowArt.Apply(sr, _act3Mpb, poolCore, poolMid, poolRim,
+                    new Vector4(2.2f, -1.8f, 1f, 1.35f),
+                    new Vector4(dissolve, 0.20f, p.Id * 1.7f, 1f), 0.78f * fade);
+
+                // 外圈紫金雷戒子层：反向旋转强化雷池边界与电弧感
+                Transform rt = sr.transform.Find("rim");
+                SpriteRenderer rimSr = rt != null ? rt.GetComponent<SpriteRenderer>() : null;
+                if (rimSr == null && ringArt != null)
+                {
+                    var go = new GameObject("rim");
+                    go.transform.SetParent(sr.transform, false);
+                    rimSr = go.AddComponent<SpriteRenderer>();
+                    rimSr.sprite = ringArt;
+                }
+                if (rimSr != null)
+                {
+                    rimSr.enabled = fade > 0.02f;
+                    rimSr.sortingOrder = 3;
+                    rimSr.transform.localPosition = Vector3.zero;
+                    rimSr.transform.localScale = Vector3.one * (1.06f + 0.04f * Mathf.Sin(Time.unscaledTime * 16f + p.Id));
+                    rimSr.transform.localRotation = Quaternion.Euler(0f, 0f, -Time.unscaledTime * 155f);
+                    InkFlowArt.Apply(rimSr, _act3Mpb, poolCore, goldMid, poolRim,
+                        new Vector4(-2.8f, 1.6f, 1f, 1.1f),
+                        new Vector4(dissolve * 0.85f, 0.16f, p.Id * 2.3f + 3f, 1f), 0.85f * fade);
+                }
             }
             Purge(_thunderPools);
 

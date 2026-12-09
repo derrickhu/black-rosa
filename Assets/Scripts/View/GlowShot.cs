@@ -53,13 +53,9 @@ namespace InkLine
         {
             if (string.IsNullOrEmpty(name)) return null;
             if (ArtCache.TryGetValue(name, out Sprite s) && s != null) return s;
-            if (name == "sweep_shot" || name == "heavysweep_shot")
+            if (name == "sweep_shot")
                 s = InkSprites.Load("Vfx/sweep_arc");
-            else if (name == "bladestorm_shot")
-                s = InkSprites.Load("Vfx/riposte_shot_00") ?? InkSprites.Load("Vfx/riposte_shot");
-            else if (name == "starmeteor_shot")
-                s = InkSprites.Load("Vfx/star_orb");
-            else if (name == "heaven_shot" || name == "ninethunder_shot")
+            else if (name == "heaven_shot")
                 s = InkSprites.Load("Vfx/heaven_sword");
             else
                 s = InkSprites.Load("Vfx/" + name);
@@ -122,7 +118,9 @@ namespace InkLine
                 Sprite[] frames = InkVfx.Frames(key + "_shot", n);
                 if (frames != null && frames[0] != null)
                 {
-                    float fps = key == "firewheel" ? 16f : key == "ghostfire" || key == "soul" ? 10f : 12f;
+                    float fps = key == "firewheel" ? 16f
+                        : key == "starmeteor" || key == "ninethunder" || key == "shockmirror" ? 14f
+                        : key == "ghostfire" || key == "soul" ? 10f : 12f;
                     int step = Mathf.FloorToInt(t * fps + id * 0.37f);
                     for (int i = 0; i < n; i++)
                     {
@@ -161,6 +159,11 @@ namespace InkLine
                 case "firewheel":
                 case "cloudarrow":
                 case "needle":
+                case "bladestorm":
+                case "heavysweep":
+                case "starmeteor":
+                case "ninethunder":
+                case "shockmirror":
                 case "shadow":
                     return true;
                 default:
@@ -193,13 +196,17 @@ namespace InkLine
                 case "shadow":
                     return 0.96f;
                 case "shockmirror":
-                    return 1.24f;
+                    return 1.28f;
+                case "bladestorm":
+                    return 1.38f;
+                case "heavysweep":
+                    return 1.56f;
                 case "starmeteor":
-                    return 1.18f;
+                    return 1.26f;
                 case "heaven":
                     return 1.38f;
                 case "ninethunder":
-                    return 1.48f;
+                    return 1.52f;
                 default:
                     return 1f;
             }
@@ -220,6 +227,8 @@ namespace InkLine
                 case "cloudarrow": return InkTheme.Hex("FFD24A");
                 case "needle": return InkTheme.Hex("7EE7FF");
                 case "shadow": return InkTheme.Hex("C9D4FF");
+                case "bladestorm": return InkTheme.Hex("3BE8FF");
+                case "heavysweep": return InkTheme.Hex("FF5722");
                 case "shockmirror": return InkTheme.IceHi;
                 case "starmeteor": return InkTheme.GoldHi;
                 case "heaven": return InkTheme.GoldHi;
@@ -316,6 +325,8 @@ namespace InkLine
             Body(body, born, t, b.Id);
             if (body.Key == "ghostfire" || body.Key == "soul" || body.Key == "shadow"
                 || body.Key == "firewheel" || body.Key == "needle"
+                || body.Key == "bladestorm" || body.Key == "heavysweep"
+                || body.Key == "starmeteor" || body.Key == "ninethunder" || body.Key == "shockmirror"
                 || body.Key == "collapse" || body.Key == "whirl")
                 Ember(body.Key, b.Pos, dir, t);
             Ring(RingOn(m, body), born, t);
@@ -359,7 +370,8 @@ namespace InkLine
             bool painted = Painted(look.Key);
             float breathe = look.Key == "ghostfire" || look.Key == "soul" ? 1f + 0.05f * Mathf.Sin(t * 7f + id)
                 : wisp ? 1f + 0.05f * Mathf.Sin(t * 15f + id)
-                : look.Key == "crumble" || look.Key == "crush" ? 1f + 0.05f * Mathf.Sin(t * 14f + id)
+                : look.Key == "crumble" || look.Key == "crush" || look.Key == "starmeteor" ? 1f + 0.05f * Mathf.Sin(t * 14f + id)
+                : look.Key == "bladestorm" || look.Key == "ninethunder" ? 1f + 0.04f * Mathf.Sin(t * 12f + id)
                 : look.Key == "needle" ? 1f + 0.05f * Mathf.Sin(t * 8f + id) : 1f;
             float len = BodyLen(look.Key) * born * breathe;
             float sink = toon || painted ? 0f : -len * 0.12f;
@@ -384,10 +396,14 @@ namespace InkLine
             }
             else if (look.Key == "firewheel")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, -t * 420f);
+            else if (look.Key == "starmeteor")
+                _body.transform.localRotation = Quaternion.Euler(0f, 0f, -t * 380f);
             else if (look.Key == "whirl")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, -t * 340f);
             else if (look.Key == "collapse")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, t * 240f);
+            else if (look.Key == "shockmirror")
+                _body.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 16f + id) * 3f);
             else if (look.Key == "ghostfire" || look.Key == "soul")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 8f + id) * 4f);
             // 发光序列自己带着光。再垫大光晕、白热点和残影，浅地上会糊、会冲白。
@@ -500,6 +516,64 @@ namespace InkLine
                 Emit(InkFlowArt.ShardPoly(), pos - dir * Random.Range(0.05f, 0.35f) + sideN * s * 0.14f,
                     -dir * Random.Range(0.8f, 1.5f) + sideN * s * Random.Range(0.5f, 1.1f),
                     Random.Range(0.22f, 0.34f), ice ? 0.13f : 0.10f, Random.Range(-420f, 420f), ndCol);
+                return;
+            }
+            if (key == "bladestorm")
+            {
+                _emberAt = t + 0.036f;
+                Vector2 sideN = new Vector2(-dir.y, dir.x);
+                float s = Random.value < 0.5f ? -1f : 1f;
+                bool jade = Random.value < 0.62f;
+                Color bsCol = jade ? InkTheme.Hex("3BE8FF") : InkTheme.Hex("FFD24A");
+                Emit(InkFlowArt.ShardPoly(), pos - dir * Random.Range(0.08f, 0.34f) + sideN * s * Random.Range(0.08f, 0.22f),
+                    -dir * Random.Range(1.2f, 2.2f) + sideN * s * Random.Range(0.4f, 1.0f),
+                    Random.Range(0.18f, 0.28f), jade ? 0.12f : 0.10f, Random.Range(-480f, 480f), bsCol);
+                return;
+            }
+            if (key == "starmeteor")
+            {
+                _emberAt = t + 0.032f;
+                float ang = Random.Range(0f, Mathf.PI * 2f);
+                Vector2 rim = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                Vector2 tang = new Vector2(rim.y, -rim.x);
+                bool gold = Random.value < 0.62f;
+                Color smCol = gold ? InkTheme.Hex("FFCA2B") : InkTheme.Hex("E8451C");
+                Emit(gold ? InkFx.Mote() : InkFlowArt.ShardPoly(), pos + rim * 0.38f,
+                    tang * Random.Range(1.4f, 2.5f) - dir * 1.0f,
+                    Random.Range(0.18f, 0.30f), gold ? 0.12f : 0.11f, Random.Range(-420f, 420f), smCol);
+                return;
+            }
+            if (key == "shockmirror")
+            {
+                _emberAt = t + 0.042f;
+                Vector2 sideN = new Vector2(-dir.y, dir.x);
+                float s = Random.value < 0.5f ? -1f : 1f;
+                bool arc = Random.value < 0.55f;
+                Color mirCol = arc ? InkTheme.Hex("9B59FF") : InkTheme.Hex("7AE8FF");
+                Emit(arc ? InkFx.Mote() : InkFlowArt.ShardPoly(), pos - dir * Random.Range(0.05f, 0.28f) + sideN * s * 0.16f,
+                    -dir * Random.Range(0.7f, 1.4f) + sideN * s * Random.Range(0.6f, 1.3f),
+                    Random.Range(0.16f, 0.26f), arc ? 0.10f : 0.12f, Random.Range(-480f, 480f), mirCol);
+                return;
+            }
+            if (key == "heavysweep")
+            {
+                _emberAt = t + 0.038f;
+                Vector2 sideN = new Vector2(-dir.y, dir.x);
+                float off = Random.Range(-0.55f, 0.55f);
+                Color hsCol = Random.value < 0.55f ? InkTheme.Hex("FFD542") : InkTheme.Hex("E63027");
+                Emit(InkFx.Mote(), pos + sideN * off - dir * 0.15f, -dir * Random.Range(1.1f, 2.1f) + sideN * off * 0.7f,
+                    Random.Range(0.18f, 0.28f), 0.11f, Random.Range(-360f, 360f), hsCol);
+                return;
+            }
+            if (key == "ninethunder")
+            {
+                _emberAt = t + 0.036f;
+                Vector2 sideN = new Vector2(-dir.y, dir.x);
+                float s = Random.value < 0.5f ? -1f : 1f;
+                Color ntCol = Random.value < 0.6f ? InkTheme.Hex("A855FF") : InkTheme.Hex("FFD24A");
+                Emit(InkFx.Mote(), pos - dir * Random.Range(0.05f, 0.35f) + sideN * s * Random.Range(0.10f, 0.26f),
+                    -dir * Random.Range(0.9f, 1.8f) + sideN * s * Random.Range(0.5f, 1.2f),
+                    Random.Range(0.16f, 0.26f), 0.11f, Random.Range(-460f, 460f), ntCol);
                 return;
             }
             if (key == "collapse" || key == "whirl")
