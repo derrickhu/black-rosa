@@ -1,0 +1,21 @@
+{
+  "game_name": "墨字防线",
+  "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
+  "total_dur_sec": 13.933,
+  "cta_button": "微信搜「墨字防线」免下载即玩",
+  "voiceovers": [
+    {
+      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h3.wav",
+      "start_sec": 0.25,
+      "duration_sec": 6.827,
+      "end_sec": 7.077,
+      "transcript": "水墨笔锋一落，无尽魔潮连杀射速翻倍，怪越多越解压！微信搜墨字防线，免下载即玩！"
+    }
+  ],
+  "full_vo_transcript": "水墨笔锋一落，无尽魔潮连杀射速翻倍，怪越多越解压！微信搜墨字防线，免下载即玩！",
+  "max_vo_overlap_sec": 0.0,
+  "last_vo_end_sec": 7.077,
+  "vo_tail_margin_sec": 6.856,
+  "video_file": "blackrosa_sgrade_h3_v4.mp4",
+  "final_dur_sec": 13.933
+}

@@ -1,0 +1,21 @@
+{
+  "game_name": "墨字防线",
+  "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
+  "total_dur_sec": 14.033,
+  "cta_button": "微信搜「墨字防线」免下载即玩",
+  "voiceovers": [
+    {
+      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h1.wav",
+      "start_sec": 0.15,
+      "duration_sec": 9.416,
+      "end_sec": 9.566,
+      "transcript": "汉字也能当炮弹！万加箭直接万箭齐发，满屏清场太解压了！微信搜墨字防线，免下载即玩！"
+    }
+  ],
+  "full_vo_transcript": "汉字也能当炮弹！万加箭直接万箭齐发，满屏清场太解压了！微信搜墨字防线，免下载即玩！",
+  "max_vo_overlap_sec": 0.0,
+  "last_vo_end_sec": 9.566,
+  "vo_tail_margin_sec": 4.467,
+  "video_file": "blackrosa_sgrade_h1_v4.mp4",
+  "final_dur_sec": 14.033
+}

@@ -1,0 +1,21 @@
+{
+  "game_name": "墨字防线",
+  "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
+  "total_dur_sec": 14.933,
+  "cta_button": "微信搜「墨字防线」免下载即玩",
+  "voiceovers": [
+    {
+      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h2.wav",
+      "start_sec": 0.12,
+      "duration_sec": 13.386,
+      "end_sec": 13.506,
+      "transcript": "魔潮压境别慌！冰字冻住全场，火字直接霜火双杀，关底大魔王八秒蒸发！微信搜墨字防线，免下载即玩！"
+    }
+  ],
+  "full_vo_transcript": "魔潮压境别慌！冰字冻住全场，火字直接霜火双杀，关底大魔王八秒蒸发！微信搜墨字防线，免下载即玩！",
+  "max_vo_overlap_sec": 0.0,
+  "last_vo_end_sec": 13.506,
+  "vo_tail_margin_sec": 1.427,
+  "video_file": "blackrosa_sgrade_h2_v4.mp4",
+  "final_dur_sec": 14.933
+}
