@@ -53,10 +53,44 @@ namespace InkLine
             UnityEngine.Object.DontDestroyOnLoad(go);
             _pump = go.AddComponent<Pump>();
             _hideHooked = WxBridge.OnHide(() => OnHide("app-hide"));
+            WxBridge.EnsureLaunchOptions();
             _ready = true;
         }
 
-        // 登录协程结束时调用。有 userId 会先打 login，再打 session_start。
+        static readonly string[] AttributionQueryKeys =
+        {
+            "gdt_vid", "click_id", "utm_source", "utm_campaign", "utm_content",
+            "channel", "campaign_id", "adgroup_id", "creative_id",
+            "from_game", "cps_id", "creator_id", "kol_id",
+            "inviter_id", "from_uid", "share_uid"
+        };
+
+        static bool AppendLaunchAttribution(Param p)
+        {
+            WxBridge.EnsureLaunchOptions();
+            bool hasSignal = false;
+            if (WxBridge.LaunchScene > 0)
+            {
+                p.Str("launch_scene", WxBridge.LaunchScene.ToString(CultureInfo.InvariantCulture));
+                hasSignal = true;
+            }
+            for (int i = 0; i < AttributionQueryKeys.Length; i++)
+            {
+                string key = AttributionQueryKeys[i];
+                if (WxBridge.LaunchQuery.TryGetValue(key, out string val) && !string.IsNullOrEmpty(val))
+                {
+                    p.Str(key, val);
+                    hasSignal = true;
+                }
+            }
+            if (!string.IsNullOrEmpty(WxBridge.LaunchReferrerAppId))
+            {
+                p.Str("referrer_app_id", WxBridge.LaunchReferrerAppId);
+            }
+            return hasSignal;
+        }
+
+        // 登录协程结束时调用。有 userId 会先打 login，再打 attribution_touchpoint + session_start。
         public static void BindUser(string userId)
         {
             Ensure();
@@ -68,7 +102,14 @@ namespace InkLine
             }
             if (_sessionStarted) return;
             _sessionStarted = true;
-            Track("session_start", new Param().Str("entry", "main").Bool("with_user_id", !string.IsNullOrEmpty(_userId)));
+            var tp = new Param().Str("touch_source", "launch").Bool("is_first_touch", true);
+            if (AppendLaunchAttribution(tp))
+            {
+                Track("attribution_touchpoint", tp);
+            }
+            var sp = new Param().Str("entry", "main").Bool("with_user_id", !string.IsNullOrEmpty(_userId));
+            AppendLaunchAttribution(sp);
+            Track("session_start", sp);
             Flush();
         }
 

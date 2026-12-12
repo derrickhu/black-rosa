@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InkLine
@@ -57,6 +58,72 @@ namespace InkLine
 #else
             return false;
 #endif
+        }
+
+        // 启动场景值（微信 scene，如 1106 搜一搜、1047 扫码、1037 跨游矩阵）与启动 query，供经分归因上报。
+        public static int LaunchScene { get; private set; }
+        public static string LaunchReferrerAppId { get; private set; } = "";
+        public static readonly Dictionary<string, string> LaunchQuery = new Dictionary<string, string>(StringComparer.Ordinal);
+        static bool _launchOptionsHooked;
+
+        public static void EnsureLaunchOptions()
+        {
+            if (_launchOptionsHooked) return;
+            _launchOptionsHooked = true;
+#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (Application.isEditor) return;
+            try
+            {
+                var opt = WeChatWASM.WX.GetLaunchOptionsSync();
+                CaptureLaunchPayload(opt);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[WxLaunch] GetLaunchOptionsSync failed: " + e.Message);
+            }
+            try
+            {
+                WeChatWASM.WX.OnShow(res => CaptureLaunchPayload(res));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[WxLaunch] OnShow hook failed: " + e.Message);
+            }
+#endif
+        }
+
+        static void CaptureLaunchPayload(object payload)
+        {
+            if (payload == null) return;
+            try
+            {
+                object scObj = Member(payload, "scene");
+                if (scObj != null)
+                {
+                    int sc = Convert.ToInt32(scObj);
+                    if (sc > 0) LaunchScene = sc;
+                }
+                object qObj = Member(payload, "query");
+                if (qObj is IDictionary<string, string> dict)
+                {
+                    foreach (var kv in dict)
+                    {
+                        if (!string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value))
+                            LaunchQuery[kv.Key] = kv.Value;
+                    }
+                }
+                object refObj = Member(payload, "referrerInfo");
+                if (refObj != null)
+                {
+                    object appIdObj = Member(refObj, "appId");
+                    string appId = appIdObj != null ? Convert.ToString(appIdObj) : "";
+                    if (!string.IsNullOrEmpty(appId)) LaunchReferrerAppId = appId;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[WxLaunch] parse payload failed: " + e.Message);
+            }
         }
 
         // 真机上才有微信原生的授权按钮；编辑器和开发者工具以外的平台一律没有。
