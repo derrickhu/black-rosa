@@ -1,42 +1,42 @@
 {
   "game_name": "墨字防线",
   "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
-  "total_dur_sec": 16.867,
+  "total_dur_sec": 17.7,
   "cta_button": "微信搜「墨字防线」免下载即玩",
   "voiceovers": [
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b1.wav",
-      "start_sec": 0.15,
-      "duration_sec": 3.568,
-      "end_sec": 3.718,
-      "transcript": "关底巨型头目刚露面，十八字金阵直接教它做人！"
+      "file": "/tmp/v6_hooks/vo_tight/br3_b1.wav",
+      "start_sec": 0.12,
+      "duration_sec": 4.815,
+      "end_sec": 4.935,
+      "transcript": "兄弟嘴硬说汉字塔防很无聊，结果看我打完这波直接把手机抢走了！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b2.wav",
-      "start_sec": 3.95,
-      "duration_sec": 4.281,
-      "end_sec": 8.231,
-      "transcript": "万箭穿云加风火紫轮，八连杀九连杀一路狂飙！"
+      "file": "/tmp/v6_hooks/vo_tight/br3_b2.wav",
+      "start_sec": 5.1,
+      "duration_sec": 4.145,
+      "end_sec": 9.245,
+      "transcript": "十八字金阵配万箭穿云，满屏金色箭雨连环暴击停不下！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b3.wav",
-      "start_sec": 8.48,
-      "duration_sec": 3.962,
-      "end_sec": 12.442,
-      "transcript": "一局三分钟，满屏汉字弹幕割草简直太解压！"
+      "file": "/tmp/v6_hooks/vo_tight/br3_b3.wav",
+      "start_sec": 9.42,
+      "duration_sec": 4.465,
+      "end_sec": 13.885,
+      "transcript": "一局只要三分钟，满屏汉字弹幕割草谁上手谁真香！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b4.wav",
-      "start_sec": 12.65,
-      "duration_sec": 3.572,
-      "end_sec": 16.222,
+      "file": "/tmp/v6_hooks/vo_tight/br3_b4.wav",
+      "start_sec": 14.05,
+      "duration_sec": 3.007,
+      "end_sec": 17.057,
       "transcript": "微信搜一搜墨字防线，点开微信就能马上玩！"
     }
   ],
-  "full_vo_transcript": "关底巨型头目刚露面，十八字金阵直接教它做人！ 万箭穿云加风火紫轮，八连杀九连杀一路狂飙！ 一局三分钟，满屏汉字弹幕割草简直太解压！ 微信搜一搜墨字防线，点开微信就能马上玩！",
+  "full_vo_transcript": "兄弟嘴硬说汉字塔防很无聊，结果看我打完这波直接把手机抢走了！ 十八字金阵配万箭穿云，满屏金色箭雨连环暴击停不下！ 一局只要三分钟，满屏汉字弹幕割草谁上手谁真香！ 微信搜一搜墨字防线，点开微信就能马上玩！",
   "max_vo_overlap_sec": 0.0,
-  "last_vo_end_sec": 16.222,
-  "vo_tail_margin_sec": 0.645,
+  "last_vo_end_sec": 17.057,
+  "vo_tail_margin_sec": 0.643,
   "video_file": "blackrosa_sgrade_h3_v4.mp4",
-  "final_dur_sec": 16.867
+  "final_dur_sec": 17.7
 }

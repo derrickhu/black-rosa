@@ -1,42 +1,42 @@
 {
   "game_name": "墨字防线",
   "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
-  "total_dur_sec": 17.067,
+  "total_dur_sec": 19.667,
   "cta_button": "微信搜「墨字防线」免下载即玩",
   "voiceovers": [
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b1.wav",
-      "start_sec": 0.15,
-      "duration_sec": 4.524,
-      "end_sec": 4.674,
-      "transcript": "满屏魔潮压到第三十八波，十八块三星金字火力全开！"
+      "file": "/tmp/v6_hooks/vo_tight/br1_b1.wav",
+      "start_sec": 0.12,
+      "duration_sec": 4.501,
+      "end_sec": 4.621,
+      "transcript": "地铁上单手刷这款汉字塔防，旁边俩大哥伸头直接看傻了！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b2.wav",
-      "start_sec": 4.85,
-      "duration_sec": 3.798,
-      "end_sec": 8.648,
-      "transcript": "穿云配万箭，金色箭雨连环暴击直接洗地！"
+      "file": "/tmp/v6_hooks/vo_tight/br1_b2.wav",
+      "start_sec": 4.8,
+      "duration_sec": 5.48,
+      "end_sec": 10.28,
+      "transcript": "三十八波魔潮压境，十八块三星金字一开火，万箭穿云直接洗地！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b3.wav",
-      "start_sec": 8.85,
-      "duration_sec": 3.542,
-      "end_sec": 12.392,
-      "transcript": "连杀飙停不下来，关底头目硬生生被秒成烟花！"
+      "file": "/tmp/v6_hooks/vo_tight/br1_b3.wav",
+      "start_sec": 10.45,
+      "duration_sec": 4.992,
+      "end_sec": 15.442,
+      "transcript": "风火紫轮一甩直接九连杀，关底巨型头目硬生生被秒成烟花！"
     },
     {
-      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b4.wav",
-      "start_sec": 12.6,
-      "duration_sec": 3.831,
-      "end_sec": 16.431,
-      "transcript": "微信搜一搜墨字防线，免下载点开直接爽玩！"
+      "file": "/tmp/v6_hooks/vo_tight/br1_b4.wav",
+      "start_sec": 15.62,
+      "duration_sec": 3.663,
+      "end_sec": 19.283,
+      "transcript": "微信搜一搜墨字防线，免下载单手就能爽玩！"
     }
   ],
-  "full_vo_transcript": "满屏魔潮压到第三十八波，十八块三星金字火力全开！ 穿云配万箭，金色箭雨连环暴击直接洗地！ 连杀飙停不下来，关底头目硬生生被秒成烟花！ 微信搜一搜墨字防线，免下载点开直接爽玩！",
+  "full_vo_transcript": "地铁上单手刷这款汉字塔防，旁边俩大哥伸头直接看傻了！ 三十八波魔潮压境，十八块三星金字一开火，万箭穿云直接洗地！ 风火紫轮一甩直接九连杀，关底巨型头目硬生生被秒成烟花！ 微信搜一搜墨字防线，免下载单手就能爽玩！",
   "max_vo_overlap_sec": 0.0,
-  "last_vo_end_sec": 16.431,
-  "vo_tail_margin_sec": 0.636,
+  "last_vo_end_sec": 19.283,
+  "vo_tail_margin_sec": 0.384,
   "video_file": "blackrosa_sgrade_h1_v4.mp4",
-  "final_dur_sec": 17.067
+  "final_dur_sec": 19.667
 }
