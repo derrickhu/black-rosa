@@ -1,21 +1,42 @@
 {
   "game_name": "墨字防线",
   "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
-  "total_dur_sec": 14.033,
+  "total_dur_sec": 17.067,
   "cta_button": "微信搜「墨字防线」免下载即玩",
   "voiceovers": [
     {
-      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h1.wav",
+      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b1.wav",
       "start_sec": 0.15,
-      "duration_sec": 9.416,
-      "end_sec": 9.566,
-      "transcript": "汉字也能当炮弹！万加箭直接万箭齐发，满屏清场太解压了！微信搜墨字防线，免下载即玩！"
+      "duration_sec": 4.524,
+      "end_sec": 4.674,
+      "transcript": "满屏魔潮压到第三十八波，十八块三星金字火力全开！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b2.wav",
+      "start_sec": 4.85,
+      "duration_sec": 3.798,
+      "end_sec": 8.648,
+      "transcript": "穿云配万箭，金色箭雨连环暴击直接洗地！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b3.wav",
+      "start_sec": 8.85,
+      "duration_sec": 3.542,
+      "end_sec": 12.392,
+      "transcript": "连杀飙停不下来，关底头目硬生生被秒成烟花！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h1_b4.wav",
+      "start_sec": 12.6,
+      "duration_sec": 3.831,
+      "end_sec": 16.431,
+      "transcript": "微信搜一搜墨字防线，免下载点开直接爽玩！"
     }
   ],
-  "full_vo_transcript": "汉字也能当炮弹！万加箭直接万箭齐发，满屏清场太解压了！微信搜墨字防线，免下载即玩！",
+  "full_vo_transcript": "满屏魔潮压到第三十八波，十八块三星金字火力全开！ 穿云配万箭，金色箭雨连环暴击直接洗地！ 连杀飙停不下来，关底头目硬生生被秒成烟花！ 微信搜一搜墨字防线，免下载点开直接爽玩！",
   "max_vo_overlap_sec": 0.0,
-  "last_vo_end_sec": 9.566,
-  "vo_tail_margin_sec": 4.467,
+  "last_vo_end_sec": 16.431,
+  "vo_tail_margin_sec": 0.636,
   "video_file": "blackrosa_sgrade_h1_v4.mp4",
-  "final_dur_sec": 14.033
+  "final_dur_sec": 17.067
 }

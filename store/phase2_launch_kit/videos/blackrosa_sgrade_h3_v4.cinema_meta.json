@@ -1,21 +1,42 @@
 {
   "game_name": "墨字防线",
   "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
-  "total_dur_sec": 13.933,
+  "total_dur_sec": 16.867,
   "cta_button": "微信搜「墨字防线」免下载即玩",
   "voiceovers": [
     {
-      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h3.wav",
-      "start_sec": 0.25,
-      "duration_sec": 6.827,
-      "end_sec": 7.077,
-      "transcript": "水墨笔锋一落，无尽魔潮连杀射速翻倍，怪越多越解压！微信搜墨字防线，免下载即玩！"
+      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b1.wav",
+      "start_sec": 0.15,
+      "duration_sec": 3.568,
+      "end_sec": 3.718,
+      "transcript": "关底巨型头目刚露面，十八字金阵直接教它做人！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b2.wav",
+      "start_sec": 3.95,
+      "duration_sec": 4.281,
+      "end_sec": 8.231,
+      "transcript": "万箭穿云加风火紫轮，八连杀九连杀一路狂飙！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b3.wav",
+      "start_sec": 8.48,
+      "duration_sec": 3.962,
+      "end_sec": 12.442,
+      "transcript": "一局三分钟，满屏汉字弹幕割草简直太解压！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h3_b4.wav",
+      "start_sec": 12.65,
+      "duration_sec": 3.572,
+      "end_sec": 16.222,
+      "transcript": "微信搜一搜墨字防线，点开微信就能马上玩！"
     }
   ],
-  "full_vo_transcript": "水墨笔锋一落，无尽魔潮连杀射速翻倍，怪越多越解压！微信搜墨字防线，免下载即玩！",
+  "full_vo_transcript": "关底巨型头目刚露面，十八字金阵直接教它做人！ 万箭穿云加风火紫轮，八连杀九连杀一路狂飙！ 一局三分钟，满屏汉字弹幕割草简直太解压！ 微信搜一搜墨字防线，点开微信就能马上玩！",
   "max_vo_overlap_sec": 0.0,
-  "last_vo_end_sec": 7.077,
-  "vo_tail_margin_sec": 6.856,
+  "last_vo_end_sec": 16.222,
+  "vo_tail_margin_sec": 0.645,
   "video_file": "blackrosa_sgrade_h3_v4.mp4",
-  "final_dur_sec": 13.933
+  "final_dur_sec": 16.867
 }

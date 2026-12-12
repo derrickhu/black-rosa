@@ -1,21 +1,42 @@
 {
   "game_name": "墨字防线",
   "entry_guide": "微信搜一搜《墨字防线》免下载即玩",
-  "total_dur_sec": 14.933,
+  "total_dur_sec": 15.666,
   "cta_button": "微信搜「墨字防线」免下载即玩",
   "voiceovers": [
     {
-      "file": "/tmp/m23_sgrade_forge/vo/blackrosa_vo_h2.wav",
-      "start_sec": 0.12,
-      "duration_sec": 13.386,
-      "end_sec": 13.506,
-      "transcript": "魔潮压境别慌！冰字冻住全场，火字直接霜火双杀，关底大魔王八秒蒸发！微信搜墨字防线，免下载即玩！"
+      "file": "/tmp/m23_v5_top/vo_tight/br_h2_b1.wav",
+      "start_sec": 0.15,
+      "duration_sec": 3.07,
+      "end_sec": 3.22,
+      "transcript": "打不过别硬扛，看我把火字往水字旁边一贴！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h2_b2.wav",
+      "start_sec": 3.45,
+      "duration_sec": 3.439,
+      "end_sec": 6.889,
+      "transcript": "汉字一组合，普通小炮瞬间觉醒成冰火连爆！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h2_b3.wav",
+      "start_sec": 7.12,
+      "duration_sec": 3.952,
+      "end_sec": 11.072,
+      "transcript": "满阵三星词条拉满，关底大头目三秒直接蒸发！"
+    },
+    {
+      "file": "/tmp/m23_v5_top/vo_tight/br_h2_b4.wav",
+      "start_sec": 11.3,
+      "duration_sec": 3.704,
+      "end_sec": 15.004,
+      "transcript": "微信搜墨字防线，汉字随便改，怎么搭都解压！"
     }
   ],
-  "full_vo_transcript": "魔潮压境别慌！冰字冻住全场，火字直接霜火双杀，关底大魔王八秒蒸发！微信搜墨字防线，免下载即玩！",
+  "full_vo_transcript": "打不过别硬扛，看我把火字往水字旁边一贴！ 汉字一组合，普通小炮瞬间觉醒成冰火连爆！ 满阵三星词条拉满，关底大头目三秒直接蒸发！ 微信搜墨字防线，汉字随便改，怎么搭都解压！",
   "max_vo_overlap_sec": 0.0,
-  "last_vo_end_sec": 13.506,
-  "vo_tail_margin_sec": 1.427,
+  "last_vo_end_sec": 15.004,
+  "vo_tail_margin_sec": 0.662,
   "video_file": "blackrosa_sgrade_h2_v4.mp4",
-  "final_dur_sec": 14.933
+  "final_dur_sec": 15.666
 }
