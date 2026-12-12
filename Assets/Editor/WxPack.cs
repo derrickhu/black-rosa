@@ -20,6 +20,16 @@ public static class WxPack
             if (Application.isBatchMode) EditorApplication.Exit(1);
             return;
         }
+        string root = Path.GetDirectoryName(Application.dataPath);
+        var cfg = UnityUtil.GetEditorConf();
+        if (cfg != null)
+        {
+            string rel = string.IsNullOrEmpty(cfg.ProjectConf.relativeDST) ? "wechat-minigame" : cfg.ProjectConf.relativeDST;
+            string dst = Path.Combine(root, rel);
+            Directory.CreateDirectory(dst);
+            cfg.ProjectConf.DST = dst;
+            EditorUtility.SetDirty(cfg);
+        }
         InkLine.ModalPrefabBaker.Bake(false);
         WXConvertCore.WXExportError err = WXConvertCore.DoExport(true);
         UnityEngine.Debug.Log("Wx pack: " + err);

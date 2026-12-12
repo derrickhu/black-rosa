@@ -6,7 +6,7 @@ namespace InkLine
 {
     // 首页：常驻顶栏 + 五段底栏（字卡 / 炮台 / 出征 / 道具 / 副本）。
     // 有 Prefabs/Home 就只绑定；没有才走下面那套临时代码搭壳。
-    public sealed class HomeScreen
+    public sealed partial class HomeScreen
     {
         public const int TabForge = 0;
         public const int TabSortie = 1;
@@ -1412,6 +1412,7 @@ namespace InkLine
             if (ev != null) ev.gameObject.SetActive(true);
             PaintLock(ev, !_meta.EventOpen);
             RedDot(ev, _meta.EventOpen && (_meta.EventHasClaim() || (!_meta.EventDone && _meta.EventPlaysLeft > 0)));
+            RefreshCrossPromo();
         }
 
         public Action StartDaily;

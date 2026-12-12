@@ -150,6 +150,32 @@ namespace InkLine
             Track("share_timeline", p);
         }
 
+        /// <summary>工作室 15 游矩阵跨游互推曝光（对齐 GameOS 矩阵漏斗协议）。</summary>
+        public static void CrossPromoExpose(string targetGame, string slotId, string creativeId)
+        {
+            Ensure();
+            Param p = new Param()
+                .Str("target_game", targetGame ?? "")
+                .Str("slot_id", slotId ?? "")
+                .Str("creative_id", creativeId ?? "")
+                .Str("from_game", CloudConfig.GameKey);
+            Track("cross_promo_expose", p);
+        }
+
+        /// <summary>工作室 15 游矩阵跨游互推点击（跳转前立即 Flush，防切出小程序丢埋点）。</summary>
+        public static void CrossPromoClick(string targetGame, string slotId, string creativeId, string action)
+        {
+            Ensure();
+            Param p = new Param()
+                .Str("target_game", targetGame ?? "")
+                .Str("slot_id", slotId ?? "")
+                .Str("creative_id", creativeId ?? "")
+                .Str("action", string.IsNullOrEmpty(action) ? "jump" : action)
+                .Str("from_game", CloudConfig.GameKey);
+            Track("cross_promo_click", p);
+            if (string.Equals(action, "jump", StringComparison.Ordinal)) Flush();
+        }
+
         static void Ad(string name, string scene, string unit, bool? ended, string err)
         {
             Ensure();

@@ -620,5 +620,80 @@ namespace InkLine
             object v = Member(o, name);
             return v == null ? 0f : Convert.ToSingle(v);
         }
+
+        public static bool IsWeChatRuntime
+        {
+            get
+            {
+#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+                return !Application.isEditor;
+#else
+                return false;
+#endif
+            }
+        }
+
+        public static void CopyText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (!Application.isEditor)
+            {
+                try
+                {
+                    WeChatWASM.WX.SetClipboardData(new WeChatWASM.SetClipboardDataOption
+                    {
+                        data = text,
+                        fail = e => Debug.LogWarning("[Wx] setClipboard fail " + e?.errMsg)
+                    });
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[Wx] setClipboard " + e.Message);
+                }
+            }
+#endif
+            GUIUtility.systemCopyBuffer = text;
+        }
+
+        public static void NavigateToMiniProgram(string appId, string path, Action<bool, string> done = null)
+        {
+            if (string.IsNullOrEmpty(appId))
+            {
+                done?.Invoke(false, "empty_appid");
+                return;
+            }
+#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (!Application.isEditor)
+            {
+                try
+                {
+                    WeChatWASM.WX.NavigateToMiniProgram(new WeChatWASM.NavigateToMiniProgramOption
+                    {
+                        appId = appId,
+                        path = path ?? "",
+                        envVersion = "release",
+                        success = _ => done?.Invoke(true, "ok"),
+                        fail = err =>
+                        {
+                            string msg = err != null ? (err.errMsg ?? "fail") : "fail";
+                            Debug.LogWarning("[Wx] navigateToMiniProgram fail " + msg);
+                            done?.Invoke(false, msg);
+                        }
+                    });
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[Wx] navigateToMiniProgram " + e.Message);
+                    done?.Invoke(false, e.Message);
+                    return;
+                }
+            }
+#endif
+            Debug.Log("[Wx] preview navigateToMiniProgram appId=" + appId + " path=" + path);
+            done?.Invoke(false, "editor_preview");
+        }
     }
 }
