@@ -54,6 +54,17 @@ namespace InkLine
 
         public static bool HasUnit(string slot) => !string.IsNullOrEmpty(UnitOf(slot));
 
+        // 抖音独立激励视频广告位（开通抖音流量主后在此填入正式位 ID；留空时真机走安全降级提示，绝不混用微信 adunit）
+        const string DyDefaultRewarded = "";
+
+        static string DouyinUnitOf(string slot)
+        {
+            switch (slot)
+            {
+                default: return DyDefaultRewarded;
+            }
+        }
+
         // 返回 false 表示这次没播成（没广告位，或上一条还在播）。播成了才会在结束时调 onSettled，
         // 看完、中途关掉、加载失败都算结束。编辑器里没有广告，当场发奖并结束。
         public static bool Reward(string slot, Action onOk, Action onSettled = null)
@@ -64,7 +75,24 @@ namespace InkLine
                 onSettled?.Invoke();
                 return true;
             }
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (DouyinBridge.IsDevtools)
+                {
+                    onOk?.Invoke();
+                    onSettled?.Invoke();
+                    return true;
+                }
+                string dyUnit = DouyinUnitOf(slot);
+                if (string.IsNullOrEmpty(dyUnit))
+                {
+                    Debug.LogWarning("[Ad][Douyin] 尚未配置抖音激励广告位: " + slot);
+                    Tell("广告准备中，请稍后再试");
+                    return false;
+                }
+                return PlayDouyin(dyUnit, slot, onOk, onSettled);
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             string unit = UnitOf(slot);
             if (unit == null)
             {
@@ -78,7 +106,50 @@ namespace InkLine
 #endif
         }
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+        static bool _dyBusy;
+
+        static bool PlayDouyin(string unit, string slot, Action onOk, Action onSettled)
+        {
+            if (_dyBusy)
+            {
+                Tell("广告还在播");
+                return false;
+            }
+            _dyBusy = true;
+            AudioBus.Duck(true);
+            DouyinBridge.MusicSetDuck(true);
+            Analytics.AdRequest(slot, unit);
+            DouyinBridge.ShowRewardedAd(
+                unit,
+                () => Analytics.AdShow(slot, unit),
+                ended =>
+                {
+                    _dyBusy = false;
+                    AudioBus.Duck(false);
+                    DouyinBridge.MusicSetDuck(false);
+                    Analytics.AdClose(slot, unit, ended);
+                    onSettled?.Invoke();
+                    if (ended) onOk?.Invoke();
+                    else
+                    {
+                        AudioBus.Deny();
+                        Tell("看完才能领取");
+                    }
+                },
+                err =>
+                {
+                    _dyBusy = false;
+                    AudioBus.Duck(false);
+                    DouyinBridge.MusicSetDuck(false);
+                    Analytics.AdError(slot, unit, err);
+                    onSettled?.Invoke();
+                    AudioBus.Deny();
+                    Tell("广告加载失败，稍后再试");
+                });
+            return true;
+        }
+
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         sealed class Holder
         {
             public WeChatWASM.WXRewardedVideoAd Ad;
@@ -213,6 +284,7 @@ namespace InkLine
             AudioBus.Deny();
             Tell(msg);
         }
+#endif
 
         static void Tell(string text)
         {
@@ -227,6 +299,5 @@ namespace InkLine
             if (best != null) InkToast.Show(best.transform, text);
             else Debug.LogWarning("[Ad] " + text);
         }
-#endif
     }
 }

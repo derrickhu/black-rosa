@@ -57,13 +57,16 @@ namespace InkLine
         static PublishLaunchOptions BuildFallbackLaunchOptions()
         {
             WxBridge.EnsureLaunchOptions();
-            if (WxBridge.LaunchScene <= 0 && string.IsNullOrEmpty(WxBridge.LaunchReferrerAppId) && WxBridge.LaunchQuery.Count == 0)
+            string sceneStr = !string.IsNullOrEmpty(WxBridge.LaunchSceneRaw)
+                ? WxBridge.LaunchSceneRaw
+                : (WxBridge.LaunchScene > 0 ? WxBridge.LaunchScene.ToString() : "");
+            if (string.IsNullOrEmpty(sceneStr) && string.IsNullOrEmpty(WxBridge.LaunchReferrerAppId) && WxBridge.LaunchQuery.Count == 0)
             {
                 return null;
             }
             var lo = new PublishLaunchOptions
             {
-                Scene = WxBridge.LaunchScene > 0 ? WxBridge.LaunchScene.ToString() : "",
+                Scene = sceneStr,
                 ReferrerAppId = WxBridge.LaunchReferrerAppId ?? "",
             };
             foreach (var kv in WxBridge.LaunchQuery)

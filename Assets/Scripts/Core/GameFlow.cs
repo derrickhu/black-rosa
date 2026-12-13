@@ -418,6 +418,7 @@ namespace InkLine
             _world = null;
             _hud = null;
             BattleHud.ReleaseCamera();
+            if (DouyinBridge.IsDouyin) DouyinBridge.StopRecord();
             _guide = false;
             _teach = 0;
             _eventTier = -1;
@@ -1056,6 +1057,7 @@ namespace InkLine
             _offerFresh = !stage.Endless && !stage.Event && !stage.Frenzy && !_meta.StageCleared(stage);
             _world.Begin(stage, _meta.Forged, look ? new int[0] : _meta.Equipped);
             _world.ApplySkin(_meta.Skin);
+            if (!look && DouyinBridge.IsDouyin) DouyinBridge.StartRecord(120);
             if (look)
             {
                 if (lookKind == 1)
@@ -1705,6 +1707,11 @@ namespace InkLine
                 return;
             }
             Time.timeScale = 1f;
+            if (DouyinBridge.IsDouyin)
+            {
+                if (win) DouyinBridge.RecordClip(2, 3);
+                DouyinBridge.StopRecord();
+            }
             _screen = Screen.Result;
             _world.Paused = true;
             _inkDoubled = false;
@@ -1792,6 +1799,28 @@ namespace InkLine
                 },
                 DoubleText = canInk && canChest ? "墨翻倍 + 开宝箱" : canInk ? "墨翻倍" : "立即开宝箱",
                 Home = ShowHome,
+                ShareVideo = (!DouyinBridge.IsDouyin || preview) ? (System.Action)null : () =>
+                {
+                    AudioBus.Tap();
+                    string title = $"墨字防线第{stage + 1}关通关！汉字组合太解压了";
+                    DouyinBridge.ShareRecordedVideo(title, "墨字防线,汉字塔防,抖音小游戏", (ok, msg) =>
+                    {
+                        if (!ok)
+                        {
+                            if (msg == "short_video") InkToast.Show(_layer, "录屏不足 3 秒，暂无法发抖音");
+                            return;
+                        }
+                        if (_meta != null && _meta.ClaimDyVideoShare())
+                        {
+                            InkToast.Show(_layer, $"拍抖音成功！获 灵墨×{MetaProgress.DyVideoInk}、钻石×{MetaProgress.DyVideoDiamond}");
+                        }
+                        else
+                        {
+                            InkToast.Show(_layer, "分享成功！");
+                        }
+                    });
+                },
+                ShareVideoLabel = (_meta != null && !_meta.DyVideoSharedToday) ? "拍抖音有礼" : "拍抖音",
                 OpenStarChest = preview || !info.HasStarChest ? null : () =>
                 {
                     ChestLoot loot = info.Hard
@@ -1940,6 +1969,11 @@ namespace InkLine
         void SettleFrenzy(bool win = true)
         {
             Time.timeScale = 1f;
+            if (DouyinBridge.IsDouyin)
+            {
+                if (win) DouyinBridge.RecordClip(2, 3);
+                DouyinBridge.StopRecord();
+            }
             _screen = Screen.Result;
             if (_world != null) _world.Paused = true;
             DropOverlay();
@@ -2042,6 +2076,11 @@ namespace InkLine
         void SettleEndless(bool win)
         {
             Time.timeScale = 1f;
+            if (DouyinBridge.IsDouyin)
+            {
+                if (win) DouyinBridge.RecordClip(2, 3);
+                DouyinBridge.StopRecord();
+            }
             _screen = Screen.Result;
             if (_world != null) _world.Paused = true;
             DropOverlay();

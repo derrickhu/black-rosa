@@ -46,7 +46,7 @@ namespace InkLine
                 28f, 156f, BoardW - 56f, 232f, false);
 
             string desc = string.IsNullOrEmpty(rule.subtitle)
-                ? "微信免下载秒开试玩，不占手机存储空间"
+                ? $"{DouyinBridge.HostDisplayName}免下载秒开试玩，不占手机存储空间"
                 : rule.subtitle;
             ModalKit.SolidText(tray, "desc", desc, 22, 24f, 22f, BoardW - 104f, 76f,
                 ModalKit.TextBody, TextAnchor.MiddleCenter, false);
@@ -72,8 +72,8 @@ namespace InkLine
                     if (!ok && (msg == null || msg.IndexOf("cancel", StringComparison.OrdinalIgnoreCase) < 0))
                     {
                         string tip = string.IsNullOrEmpty(rule.gift_code)
-                            ? "微信搜一搜即可免费试玩同厂新作"
-                            : "已复制口令 " + rule.gift_code + "，微信搜目标游戏即可兑换";
+                            ? $"{DouyinBridge.HostDisplayName}搜一搜即可免费试玩同厂新作"
+                            : "已复制口令 " + rule.gift_code + $"，{DouyinBridge.HostDisplayName}搜目标游戏即可兑换";
                         InkToast.Show(layer, tip);
                     }
                 });

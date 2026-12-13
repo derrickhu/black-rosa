@@ -19,7 +19,7 @@ namespace InkLine
 
         public static IEnumerator Sync(MetaProgress meta, Transform layer, Action refreshed)
         {
-            if (_busy || meta == null || !WxBridge.IsMiniGame) yield break;
+            if (_busy || meta == null || !WxBridge.IsWeChatRuntime || DouyinBridge.IsDouyin) yield break;
             _busy = true;
             CloudReply reply = null;
             string err = null;

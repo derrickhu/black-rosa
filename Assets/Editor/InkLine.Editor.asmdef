@@ -1,0 +1,36 @@
+{
+  "name": "InkLine.Editor",
+  "rootNamespace": "InkLine",
+  "references": [
+    "InkLine",
+    "UnityEngine.UI",
+    "Gp.PublishSdk"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.qq.weixin.minigame",
+      "expression": "",
+      "define": "WECHAT_WASM_SDK"
+    },
+    {
+      "name": "com.bytedance.ttsdk",
+      "expression": "",
+      "define": "DOUYIN_MINIGAME"
+    },
+    {
+      "name": "com.bytedance.starksdk",
+      "expression": "",
+      "define": "DOUYIN_MINIGAME"
+    }
+  ],
+  "noEngineReferences": false
+}

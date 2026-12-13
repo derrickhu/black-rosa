@@ -131,8 +131,9 @@ namespace InkLine
 
         public static string UserId => _tok != null ? _tok.userId : "";
 
-        static bool UseWx => WxBridge.IsMiniGame && !Application.isEditor;
-        static string PlatformCode => UseWx ? "wx" : "anon";
+        static bool UseDy => DouyinBridge.IsDouyin && !Application.isEditor;
+        static bool UseWx => !UseDy && WxBridge.IsWeChatRuntime;
+        static string PlatformCode => UseDy ? "dy" : (UseWx ? "wx" : "anon");
 
         public static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -150,7 +151,29 @@ namespace InkLine
             }
 
             var body = new LoginBody { platform = PlatformCode };
-            if (UseWx)
+            if (UseDy)
+            {
+                string code = null, anonCode = null, fail = null;
+                bool back = false;
+                DouyinBridge.Login((c, a) => { code = c; anonCode = a; back = true; }, e => { fail = e; back = true; });
+                float until = Time.realtimeSinceStartup + CloudConfig.RequestTimeoutSec;
+                while (!back && Time.realtimeSinceStartup < until) yield return null;
+                if (!string.IsNullOrEmpty(code))
+                {
+                    body.code = code;
+                }
+                else if (!string.IsNullOrEmpty(anonCode))
+                {
+                    body.platform = "anon";
+                    body.anonId = "dyanon_" + anonCode;
+                }
+                else
+                {
+                    done("tt.login gave no code: " + (fail ?? "timeout"));
+                    yield break;
+                }
+            }
+            else if (UseWx)
             {
                 string code = null, fail = null;
                 bool back = false;
@@ -169,6 +192,15 @@ namespace InkLine
             long status = 0;
             CloudReply reply = null;
             yield return Post(CloudConfig.LoginPath, JsonUtility.ToJson(body), null, (s, r) => { status = s; reply = r; });
+
+            // 若云函数尚未配置 BLACKROSA_TT_APPID/BLACKROSA_TT_SECRET，安全降级到匿名通道避免卡住测试包
+            if (body.platform == "dy" && reply != null && reply.code == "NO_TT_CFG")
+            {
+                Debug.LogWarning("[Backend] 云端尚未配置 BLACKROSA_TT_APPID/SECRET，临时回退本机匿名登录");
+                body = new LoginBody { platform = "anon", anonId = AnonId() };
+                yield return Post(CloudConfig.LoginPath, JsonUtility.ToJson(body), null, (s, r) => { status = s; reply = r; });
+            }
+
             if (status != 200 || reply == null || !reply.ok || reply.data == null || string.IsNullOrEmpty(reply.data.token))
             {
                 done(Describe(status, reply));
@@ -183,7 +215,7 @@ namespace InkLine
             };
             PlayerPrefs.SetString(CloudConfig.TokenKey, JsonUtility.ToJson(_tok));
             PlayerPrefs.Save();
-            Debug.Log("[Backend] login ok userId=" + _tok.userId);
+            Debug.Log("[Identity] source=login platform=" + _tok.platform + " userId=" + _tok.userId);
             done(null);
         }
 

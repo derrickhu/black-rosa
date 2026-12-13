@@ -53,7 +53,7 @@ namespace InkLine
 
         static bool IsMiniGameRuntime()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if DOUYIN_MINIGAME || UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
             return true;
 #else
             string p = Application.platform.ToString();

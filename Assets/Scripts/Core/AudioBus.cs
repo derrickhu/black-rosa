@@ -323,7 +323,12 @@ namespace InkLine
         public static void Warm(string name)
         {
             if (!CdnAssets.Has("Audio/" + name)) return;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin && !Application.isEditor)
+            {
+                DouyinBridge.MusicWarm(name, CdnAssets.Url("Audio/" + name));
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 Stream(name);
@@ -335,13 +340,25 @@ namespace InkLine
 
         public static void Duck(bool on) => _duck = on;
 
+        static bool _dyStreamOn;
+        static float _dyStreamVol;
+
         public static void Tick()
         {
             float bed = _musicName == "bgm_battle" || _musicName == "bgm_endless" || _musicName == "bgm_daily"
                 ? MusicBattle : MusicHome;
             float target = MusicOn ? bed * (_duck ? 0.4f : 1f) : 0f;
             float step = Time.unscaledDeltaTime * 0.7f;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (_dyStreamOn)
+            {
+                float next = Mathf.MoveTowards(_dyStreamVol, target, step);
+                if (Mathf.Abs(next - _dyStreamVol) > 0.002f)
+                {
+                    _dyStreamVol = next;
+                    DouyinBridge.MusicSetVolume(_dyStreamVol);
+                }
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (_stream != null && _streamOn)
             {
                 _streamVol = Mathf.MoveTowards(_streamVol, target, step);
@@ -354,7 +371,14 @@ namespace InkLine
 
         static void PlayRemote(string name)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin && !Application.isEditor)
+            {
+                _dyStreamOn = true;
+                _dyStreamVol = 0f;
+                DouyinBridge.MusicPlay(name, CdnAssets.Url("Audio/" + name), 0f);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 _stream = Stream(name);
@@ -369,7 +393,7 @@ namespace InkLine
             if (local != null && _musicName == name) PlayClip(local);
         }
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         // 微信里长音乐交给 InnerAudioContext：needDownload 让 SDK 整首下完落盘再播，下次秒开；
         // 切后台 / 来电打断后的续播 SDK 自己会做。每首只建一个，切走时暂停不销毁。
         static readonly Dictionary<string, WeChatWASM.WXInnerAudioContext> Streams =
@@ -401,6 +425,11 @@ namespace InkLine
 
         static void StopStream()
         {
+            if (_dyStreamOn)
+            {
+                _dyStreamOn = false;
+                DouyinBridge.MusicStop();
+            }
             if (_stream == null) return;
             _stream.Pause();
             _stream.volume = 0f;
@@ -408,7 +437,14 @@ namespace InkLine
             _streamOn = false;
         }
 #else
-        static void StopStream() { }
+        static void StopStream()
+        {
+            if (_dyStreamOn)
+            {
+                _dyStreamOn = false;
+                DouyinBridge.MusicStop();
+            }
+        }
 #endif
 
         public static void Sweep(Transform root)

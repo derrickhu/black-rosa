@@ -17,7 +17,7 @@ namespace InkLine
         {
             if (_initialized && PublishSdk.Initialized) return;
 
-#if !DOUYIN_MINIGAME
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME
             Gp.PublishSdk.WeChat.WxRuntimeDriver.EnsureRegistered();
 #endif
 
@@ -31,14 +31,18 @@ namespace InkLine
                 PrimaryOrigin = CloudConfig.BaseUrl,
                 FallbackOrigin = PublishSdkConfig.FallbackCloudBaseOrigin,
                 ManageIdentityCacheKey = CloudConfig.GameKey + "_manage_identity",
-                IsWeChatProvider = () => WxBridge.IsMiniGame && !Application.isEditor,
-                PlatformNameProvider = () => WxBridge.IsMiniGame && !Application.isEditor ? "wechat" : "h5",
+                IsWeChatProvider = () => WxBridge.IsWeChatRuntime,
+                PlatformNameProvider = () => DouyinBridge.IsDouyin && !Application.isEditor
+                    ? "douyin"
+                    : (WxBridge.IsWeChatRuntime ? "wechat" : "h5"),
                 UserIdProvider = () => Backend.UserId,
                 OpenIdProvider = () =>
                 {
                     string uid = Backend.UserId;
                     if (string.IsNullOrEmpty(uid)) return "";
-                    return uid.StartsWith("wx:", StringComparison.Ordinal) ? uid.Substring(3) : uid;
+                    if (uid.StartsWith("wx:", StringComparison.Ordinal)) return uid.Substring(3);
+                    if (uid.StartsWith("dy:", StringComparison.Ordinal)) return uid.Substring(3);
+                    return uid;
                 },
             });
 

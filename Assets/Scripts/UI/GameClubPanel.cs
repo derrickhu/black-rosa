@@ -41,6 +41,7 @@ namespace InkLine
 
         public static void Show(RectTransform layer, MetaProgress meta, Action changed)
         {
+            if (DouyinBridge.IsDouyin) return;
             var dim = ModalKit.SpawnPrefab(layer, PrefabPath, "game_club", Mark, null, BuildPrefab, out RectTransform stage);
             var panel = dim.gameObject.AddComponent<GameClubPanel>();
             panel._meta = meta;

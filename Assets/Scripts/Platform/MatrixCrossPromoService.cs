@@ -117,9 +117,14 @@ namespace InkLine
         public static MatrixCrossPromoRule PickActive(MetaProgress meta)
         {
             if (meta == null || Rules.Count == 0) return null;
+            bool isDy = DouyinBridge.IsDouyin;
             for (int i = 0; i < Rules.Count; i++)
             {
                 var r = Rules[i];
+                if (isDy && !r.target_app_id.StartsWith("tt", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!isDy && r.target_app_id.StartsWith("tt", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 int gate = Mathf.Max(0, r.min_cleared_stage);
                 if (gate == 0 || meta.Unlocked(gate))
                     return r;

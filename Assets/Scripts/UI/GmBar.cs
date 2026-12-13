@@ -83,6 +83,7 @@ namespace InkLine
                 ("看通关页", () => ShowPreview(dim, 0)),
                 ("看续命页", () => ShowPreview(dim, 1)),
                 ("看失败页", () => ShowPreview(dim, 2)),
+                (DouyinSimLabel(), () => DouyinBridge.SetSimulate(!DouyinBridge.ForceSimulateDouyin)),
                 ("清档", () =>
                 {
                     MetaProgress.Wipe();
@@ -104,6 +105,7 @@ namespace InkLine
                     string label = rows[idx].label;
                     if (label.StartsWith("炮弹")) label = GlowLabel();
                     else if (label.StartsWith("金币获取")) label = GoldLabel();
+                    else if (label.StartsWith("抖音模拟")) label = DouyinSimLabel();
                     PanelKit.SetText(row, label);
                     if (refresh != null) refresh();
                 }, false);
@@ -178,6 +180,8 @@ namespace InkLine
         }
 
         static string GlowLabel() => ShotSparks.Bright ? "炮弹发光：炫（点切实）" : "炮弹发光：实（点切炫）";
+
+        static string DouyinSimLabel() => DouyinBridge.ForceSimulateDouyin ? "抖音模拟：开（点关）" : "抖音模拟：关（点开）";
 
         static readonly int[] GoldMuls = { 1, 2, 5, 10 };
 

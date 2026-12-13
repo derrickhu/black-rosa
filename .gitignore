@@ -25,8 +25,11 @@ sysinfo.txt
 *.wasm
 *.framework.js
 /wechat-minigame/
+/douyin-minigame/
+/tmp/
 /Packages/com.qq.weixin.minigame/
-/Packages/com.qq.weixin.minigame/
+/Packages/com.bytedance.ttsdk/
+/Packages/com.bytedance.starksdk/
 
 # 离线出 UI 对比稿用的临时 venv（Pillow / fontTools）
 .venv-mock/

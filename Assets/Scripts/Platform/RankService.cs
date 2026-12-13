@@ -112,11 +112,11 @@ namespace InkLine
             return _profile;
         }
 
-        // 微信拒绝授权也会回一个「微信用户」+ 灰头像，当没给。
+        // 拒绝授权也会回默认占位名，当没给。
         public static bool SetProfile(string nick, string avatar)
         {
             nick = (nick ?? "").Trim();
-            if (nick.Length == 0 || nick == "微信用户") return false;
+            if (nick.Length == 0 || nick == "微信用户" || nick == "抖音用户") return false;
             _profile = new Profile { nick = nick, avatar = avatar ?? "" };
             PlayerPrefs.SetString(CloudConfig.ProfileKey, JsonUtility.ToJson(_profile));
             PlayerPrefs.Save();

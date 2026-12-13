@@ -228,11 +228,23 @@ namespace InkLine
             if (_status != null) ModalKit.TopLeft(_status.rectTransform, 0f, listH * 0.36f, RowW, 40f);
             if (_retry != null) ModalKit.TopLeft(_retry.GetComponent<RectTransform>(), (RowW - 176f) * 0.5f, listH * 0.36f + 52f, 176f, 63f);
 
-            if (_auth != null) _auth.gameObject.SetActive(askProfile);
+            if (_auth != null)
+            {
+                _auth.gameObject.SetActive(askProfile);
+                Text authTxt = _auth.transform.Find("t")?.GetComponent<Text>();
+                if (authTxt != null) authTxt.text = $"使用{DouyinBridge.HostDisplayName}昵称头像上榜";
+            }
             if (askProfile)
             {
-                WxBridge.EnsurePrivacy(null);
-                StartCoroutine(PlaceWhenReady());
+                if (DouyinBridge.IsDouyin)
+                {
+                    DouyinBridge.BindUserProfileGesture(_auth.GetComponent<RectTransform>(), OnProfileResult);
+                }
+                else
+                {
+                    WxBridge.EnsurePrivacy(null);
+                    StartCoroutine(PlaceWhenReady());
+                }
             }
 
             PaintTabs();
@@ -252,10 +264,37 @@ namespace InkLine
 
         void OnAuthTap()
         {
+            if (DouyinBridge.IsDouyin)
+            {
+                AudioBus.Tap();
+                DouyinBridge.RequestUserProfile(OnProfileResult);
+                return;
+            }
             if (WxBridge.PrivacyAgreed) return;
             AudioBus.Tap();
             WxBridge.EnsurePrivacy(null);
             StartCoroutine(PlaceWhenReady());
+        }
+
+        void OnProfileResult(string nick, string avatar, string err)
+        {
+            if (this == null) return;
+            if (string.IsNullOrEmpty(nick))
+            {
+                AuthFailed(err ?? "");
+                return;
+            }
+            if (!RankService.SetProfile(nick, avatar))
+            {
+                InkToast.Show((RectTransform)transform.parent, "昵称保存失败，请稍后再试");
+                return;
+            }
+            WxBridge.HideProfileButton();
+            AudioBus.Tap();
+            RectTransform dim = (RectTransform)transform;
+            RectTransform layer = (RectTransform)dim.parent;
+            Destroy(gameObject);
+            Show(layer, _meta, BoardIds[_boardIx]);
         }
 
         IEnumerator PlaceWhenReady()
@@ -272,7 +311,7 @@ namespace InkLine
                 {
                     _authWait = false;
                     if (this != null)
-                        InkToast.Show((RectTransform)transform.parent, "需同意隐私协议后才能用微信昵称上榜");
+                        InkToast.Show((RectTransform)transform.parent, $"需同意隐私协议后才能用{DouyinBridge.HostDisplayName}昵称上榜");
                     yield break;
                 }
             }
@@ -565,26 +604,7 @@ namespace InkLine
                 yield return null;
             }
             if (_auth == null) yield break;
-            WxBridge.ShowProfileButton(last, (nick, avatar, err) =>
-            {
-                if (this == null) return;
-                if (string.IsNullOrEmpty(nick))
-                {
-                    AuthFailed(err ?? "");
-                    return;
-                }
-                if (!RankService.SetProfile(nick, avatar))
-                {
-                    InkToast.Show((RectTransform)transform.parent, "昵称保存失败，请稍后再试");
-                    return;
-                }
-                WxBridge.HideProfileButton();
-                AudioBus.Tap();
-                RectTransform dim = (RectTransform)transform;
-                RectTransform layer = (RectTransform)dim.parent;
-                Destroy(gameObject);
-                Show(layer, _meta, BoardIds[_boardIx]);
-            });
+            WxBridge.ShowProfileButton(last, OnProfileResult);
         }
 
         void AuthFailed(string err)
@@ -598,14 +618,14 @@ namespace InkLine
             }
             if (e.Contains("deny") || e.Contains("auth"))
             {
-                WxBridge.AskOpenSetting("之前拒绝过使用微信昵称和头像，去设置里打开「用户信息」后就能上榜。", ok =>
+                WxBridge.AskOpenSetting($"之前拒绝过使用{DouyinBridge.HostDisplayName}昵称和头像，去设置里打开「用户信息」后就能上榜。", ok =>
                 {
                     if (this == null) return;
                     InkToast.Show(layer, ok ? "已允许，再点一次就能上榜" : "没有打开「用户信息」，排行榜里会显示默认名字");
                 });
                 return;
             }
-            InkToast.Show(layer, "没有拿到微信昵称（" + (string.IsNullOrEmpty(err) ? "未知原因" : Clip(err, 24)) + "）");
+            InkToast.Show(layer, $"没有拿到{DouyinBridge.HostDisplayName}昵称（" + (string.IsNullOrEmpty(err) ? "未知原因" : Clip(err, 24)) + "）");
         }
 
         static string Clip(string s, int max)

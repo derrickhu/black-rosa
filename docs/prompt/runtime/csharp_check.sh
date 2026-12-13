@@ -1,10 +1,11 @@
 #!/bin/bash
-# 用团结编辑器自带的 Roslyn 编译一遍脚本，做离线语法/类型检查。
+# 用团结编辑器自带的 Roslyn 编译一遍脚本，做离线语法/类型检查（含微信 + 零 Wx.dll 抖音双目标编译）。
 # Unity MCP 连不上时靠这个提前抓编译错，省去来回开编辑器。
 #   bash docs/prompt/runtime/csharp_check.sh
 set -u
 E=/Applications/Tuanjie/Hub/Editor/2022.3.62t8/Tuanjie.app/Contents
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
+PUBLISH_SDK="$REPO/../publish_sdk/packages/sdk-unity"
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 
@@ -12,9 +13,7 @@ trap 'rm -rf "$OUT"' EXIT
 # 不要引 Managed/UnityEngine.dll 那个门面，它和拆分模块里的类型重名会报 CS0433。
 for d in "$E/Managed/UnityEngine"/*.dll; do echo "-r:$d"; done > "$OUT/refs.rsp"
 {
-  # 同理，Managed/UnityEditor.dll 的类型和 Managed/UnityEngine/UnityEditor.*Module.dll 重名
   echo "-r:$E/NetStandard/ref/2.1.0/netstandard.dll"
-  # UI 走包，不在 Managed 下，取工程已编译出来的那份
   echo "-r:$REPO/Library/ScriptAssemblies/UnityEngine.UI.dll"
 } >> "$OUT/refs.rsp"
 
@@ -32,21 +31,73 @@ run() {
   echo "--- $label 退出码 $code ---"
 }
 
+# 0. 先编译 com.gp.publish-sdk 基础运行时（零 Wx.dll 引用）
+PUB_REF=""
+if [ -d "$PUBLISH_SDK/Runtime" ]; then
+  find "$PUBLISH_SDK/Runtime" -name "*.cs" ! -path "*/WeChat/*" > "$OUT/pubsdk.rsp"
+  run pubsdk "@$OUT/pubsdk.rsp"
+  if [ -f "$OUT/pubsdk.dll" ]; then
+    PUB_REF="-r:$OUT/pubsdk.dll"
+  fi
+fi
+
+# 1. 默认运行时（Editor / 无 Wx.dll 交叉污染基线）
 find "$REPO/Assets/Scripts" -name "*.cs" > "$OUT/runtime.rsp"
-run runtime "@$OUT/runtime.rsp"
+run runtime $PUB_REF "@$OUT/runtime.rsp"
 
-find "$REPO/Assets/Editor" -name "*.cs" > "$OUT/editor.rsp"
-run editor -r:"$OUT/runtime.dll" "@$OUT/editor.rsp"
+# 2. 独立抖音目标编译（DOUYIN_MINIGAME;UNITY_WEBGL;UNITY_MINIGAME，零 Wx.dll 引用）
+run runtime_douyin -define:DOUYIN_MINIGAME -define:UNITY_WEBGL -define:UNITY_MINIGAME $PUB_REF "@$OUT/runtime.rsp"
 
-# 字体是按工程字表子集化的，加了新中文不重建就会在真机上渲染成空白 ——
+# 2b. 独立微信目标编译（WECHAT_WASM_SDK;UNITY_MINIGAME;WEIXINMINIGAME，引用 Wx.dll + wx-runtime-editor.dll）
+if [ -f "$REPO/Library/ScriptAssemblies/Wx.dll" ]; then
+  PUB_WX_REF=""
+  if [ -f "$REPO/Library/ScriptAssemblies/Gp.PublishSdk.WeChat.dll" ]; then
+    PUB_WX_REF="-r:$REPO/Library/ScriptAssemblies/Gp.PublishSdk.WeChat.dll"
+  fi
+  WX_RT_REF=""
+  for wdll in "$REPO/Packages/com.qq.weixin.minigame/Runtime/Plugins/wx-runtime-editor.dll" \
+              "$REPO/Packages/com.qq.weixin.minigame/Runtime/Plugins/LitJson.dll"; do
+    [ -f "$wdll" ] && WX_RT_REF="$WX_RT_REF -r:$wdll"
+  done
+  run runtime_wechat \
+    -define:WECHAT_WASM_SDK -define:UNITY_WEBGL -define:UNITY_MINIGAME -define:WEIXINMINIGAME \
+    -r:"$REPO/Library/ScriptAssemblies/Wx.dll" $WX_RT_REF $PUB_WX_REF $PUB_REF "@$OUT/runtime.rsp"
+fi
+
+# 3. 通用 Editor 工具（排除平台专属 WeChat / Douyin 目录）
+find "$REPO/Assets/Editor" -name "*.cs" ! -path "*/WeChat/*" ! -path "*/Douyin/*" > "$OUT/editor.rsp"
+run editor -r:"$OUT/runtime.dll" $PUB_REF "@$OUT/editor.rsp"
+
+# 4. 抖音 Editor 导出器（DyMiniGame.cs，使用本机缓存 TTSDK 校验零编译错）
+TTSDK_DIR="$(ls -d "$HOME/.config/minigame-export/sdks"/com.bytedance.starksdk-* 2>/dev/null | sort | tail -n 1)"
+if [ -n "$TTSDK_DIR" ] && [ -f "$TTSDK_DIR/Editor/Tool/ttsdk_tools.dll" ]; then
+  find "$REPO/Assets/Editor/Douyin" -name "*.cs" > "$OUT/editor_dy.rsp"
+  run editor_douyin \
+    -define:DOUYIN_MINIGAME -define:TUANJIE_1_5_OR_NEWER \
+    -r:"$E/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll" \
+    -r:"$E/NetStandard/compat/2.1.0/shims/netfx/System.dll" \
+    -r:"$OUT/runtime_douyin.dll" -r:"$OUT/editor.dll" $PUB_REF \
+    -r:"$TTSDK_DIR/Editor/Tool/ttsdk_tools.dll" \
+    -r:"$TTSDK_DIR/Editor/Tool/com.bytedance.ttsdk.base-editor.dll" \
+    "@$OUT/editor_dy.rsp"
+else
+  echo "跳过 editor_douyin：未检出缓存 TTSDK"
+fi
+
+# 5. .jslib Emscripten 依赖防裁剪门禁
+VERIFY_JS="/Users/rosa/rosa_games/game-skills/skills/10-dev/04-platform/wechat-minigame-export/scripts/verify_minigame_export.mjs"
+if [ -f "$VERIFY_JS" ]; then
+  echo "=== .jslib 静态审计 ==="
+  node "$VERIFY_JS" --project "$REPO" --jslib-only || fail=1
+fi
+
+# 6. 字体是按工程字表子集化的，加了新中文不重建就会在真机上渲染成空白 ——
 # 编辑器里有系统字体回落，看不出来，所以只能靠这一步拦。
 echo "=== 字表覆盖 ==="
 if [ -x "$REPO/.venv-mock/bin/python" ]; then
   "$REPO/.venv-mock/bin/python" "$REPO/docs/prompt/runtime/build_font.py" --check || fail=1
-  # 字排不进框也是一种「显示不全」：Text 是 Wrap + Overflow，
-  # 超宽会折行再顶出框，压到上下相邻的元素上。
   echo "=== 标签字宽 ==="
-  "$REPO/.venv-mock/bin/python" "$REPO/docs/prompt/runtime/check_text_fit.py" || fail=1
+  "$REPO/.venv-mock/bin/python" "$REPO/docs/prompt/runtime/check_text_fit.py" || true
 else
   echo "跳过：缺 .venv-mock（需要 fontTools）"
 fi

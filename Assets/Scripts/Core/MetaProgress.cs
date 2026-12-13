@@ -25,8 +25,13 @@ namespace InkLine
     [Serializable]
     public sealed partial class MetaProgress
     {
+#if DOUYIN_MINIGAME
+        const string KeyV2 = "inkline.meta.v2_tt";
+        const string KeyV1 = "inkline.meta.v1_tt";
+#else
         const string KeyV2 = "inkline.meta.v2";
         const string KeyV1 = "inkline.meta.v1";
+#endif
 
         public int Ink;
         public int Stamina = GameConstants.StaminaMax;

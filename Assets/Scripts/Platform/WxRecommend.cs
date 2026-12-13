@@ -15,8 +15,8 @@ namespace InkLine
 
         public static void Preload()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
-            if (Application.isEditor || Seen()) return;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
+            if (Application.isEditor || DouyinBridge.IsDouyin || Seen()) return;
             Ensure();
             InkRecommendLoad();
 #endif
@@ -24,8 +24,8 @@ namespace InkLine
 
         public static void TryShow()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
-            if (Application.isEditor || _busy || _blocked || Seen()) return;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
+            if (Application.isEditor || DouyinBridge.IsDouyin || _busy || _blocked || Seen()) return;
             Ensure();
             _busy = true;
             InkRecommendShow();
@@ -60,7 +60,7 @@ namespace InkLine
             if (!string.IsNullOrEmpty(msg)) Debug.Log("[WxRecommend] " + msg);
         }
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         [DllImport("__Internal")]
         static extern void InkRecommendCall(int mode);
 

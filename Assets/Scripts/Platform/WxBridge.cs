@@ -8,11 +8,22 @@ namespace InkLine
     {
         static Type WxType()
         {
+#if DOUYIN_MINIGAME
+            return null;
+#else
+            if (DouyinBridge.IsDouyin) return null;
             return Type.GetType("WeChatWASM.WX, Wx") ?? Type.GetType("WeChatWASM.WX");
+#endif
         }
 
         public static void InitSdk(Action ready)
         {
+            if (DouyinBridge.IsDouyin)
+            {
+                DouyinBridge.Init();
+                ready();
+                return;
+            }
             var wx = WxType();
             var init = wx != null ? wx.GetMethod("InitSDK", new[] { typeof(Action<int>) }) : null;
             if (init == null)
@@ -27,7 +38,8 @@ namespace InkLine
         // 启动封面盖住 Unity 黑屏。游戏画面画出来之后再揭，中间不要空一截。
         public static void HideLoadingCover()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin) return;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             try { WeChatWASM.WX.HideLoadingPage(); }
             catch (Exception e) { Debug.LogWarning("[Wx] hide loading " + e.Message); }
@@ -37,7 +49,12 @@ namespace InkLine
         // wx.login 拿一次性 code，换 openid 在云函数里做。非微信构建直接报失败。
         public static void Login(Action<string> ok, Action<string> fail)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                DouyinBridge.Login((code, _) => ok(code), fail);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             WeChatWASM.WX.Login(new WeChatWASM.LoginOption
             {
                 success = r => ok(r.code),
@@ -51,7 +68,14 @@ namespace InkLine
         // 切后台（锁屏、回桌面、聊天顶部）。编辑器和其它平台由调用方走 OnApplicationPause。
         public static bool OnHide(Action hide)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) return false;
+                DouyinBridge.Init();
+                DouyinBridge.AppHidden += hide;
+                return true;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return false;
             WeChatWASM.WX.OnHide(_ => hide());
             return true;
@@ -60,8 +84,9 @@ namespace InkLine
 #endif
         }
 
-        // 启动场景值（微信 scene，如 1106 搜一搜、1047 扫码、1037 跨游矩阵）与启动 query，供经分归因上报。
+        // 启动场景值（微信 scene / 抖音 scene）与启动 query，供经分归因上报。
         public static int LaunchScene { get; private set; }
+        public static string LaunchSceneRaw { get; private set; } = "";
         public static string LaunchReferrerAppId { get; private set; } = "";
         public static readonly Dictionary<string, string> LaunchQuery = new Dictionary<string, string>(StringComparer.Ordinal);
         static bool _launchOptionsHooked;
@@ -70,7 +95,15 @@ namespace InkLine
         {
             if (_launchOptionsHooked) return;
             _launchOptionsHooked = true;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) return;
+                DouyinBridge.Init();
+                SyncDouyinLaunchOptions();
+                DouyinBridge.AppShown += SyncDouyinLaunchOptions;
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             try
             {
@@ -92,6 +125,24 @@ namespace InkLine
 #endif
         }
 
+        static void SyncDouyinLaunchOptions()
+        {
+            DouyinBridge.RefreshLaunchInfo();
+            if (!string.IsNullOrEmpty(DouyinBridge.LaunchScene))
+            {
+                LaunchSceneRaw = DouyinBridge.LaunchScene;
+                if (int.TryParse(DouyinBridge.LaunchScene, out int parsed) && parsed > 0)
+                    LaunchScene = parsed;
+            }
+            if (!string.IsNullOrEmpty(DouyinBridge.LaunchReferrerAppId))
+                LaunchReferrerAppId = DouyinBridge.LaunchReferrerAppId;
+            foreach (var kv in DouyinBridge.LaunchQuery)
+            {
+                if (!string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value))
+                    LaunchQuery[kv.Key] = kv.Value;
+            }
+        }
+
         static void CaptureLaunchPayload(object payload)
         {
             if (payload == null) return;
@@ -100,6 +151,8 @@ namespace InkLine
                 object scObj = Member(payload, "scene");
                 if (scObj != null)
                 {
+                    string raw = Convert.ToString(scObj);
+                    if (!string.IsNullOrEmpty(raw)) LaunchSceneRaw = raw;
                     int sc = Convert.ToInt32(scObj);
                     if (sc > 0) LaunchScene = sc;
                 }
@@ -126,12 +179,13 @@ namespace InkLine
             }
         }
 
-        // 真机上才有微信原生的授权按钮；编辑器和开发者工具以外的平台一律没有。
+        // 真机上才有小游戏原生的授权与激励广告；编辑器以外的小游戏真机为 true。
         public static bool CanAskProfile
         {
             get
             {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+                if (DouyinBridge.IsDouyin) return !Application.isEditor;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
                 return !Application.isEditor;
 #else
                 return false;
@@ -139,8 +193,7 @@ namespace InkLine
             }
         }
 
-        // 后台改过隐私协议之后，昵称和游戏圈数据都要先过这一关，才会弹出微信自己的隐私弹窗。
-        // 同意过的这次会话里不再问。编辑器没有这套接口，直接当已同意。
+        // 后台改过隐私协议之后，微信需过隐私弹窗；抖音 game.json 已配 usePrivacyCheck=true 由宿主接管不重复弹。
         public static bool PrivacyAgreed { get; private set; }
 
         static bool _privacyBusy;
@@ -148,16 +201,16 @@ namespace InkLine
 
         public static void EnsurePrivacy(Action<bool> done)
         {
-            if (!CanAskProfile || PrivacyAgreed)
+            if (DouyinBridge.IsDouyin || !CanAskProfile || PrivacyAgreed)
             {
-                if (!CanAskProfile) PrivacyAgreed = true;
+                if (DouyinBridge.IsDouyin || !CanAskProfile) PrivacyAgreed = true;
                 done?.Invoke(true);
                 return;
             }
             _privacyWait += done;
             if (_privacyBusy) return;
             _privacyBusy = true;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             try
             {
                 WeChatWASM.WX.RequirePrivacyAuthorize(new WeChatWASM.RequirePrivacyAuthorizeOption
@@ -185,23 +238,21 @@ namespace InkLine
             wait?.Invoke(ok);
         }
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         static WeChatWASM.WXUserInfoButton _infoBtn;
 #endif
 
-        // 微信只允许用它自己画的透明按钮拿昵称头像，所以在 Unity 按钮正上方盖一个同样大小的。
-        // SDK 里还会把坐标除一次 devicePixelRatio，所以这里传物理像素，不能传逻辑像素。
-        // got(nick, avatarUrl, err)：没拿到时 nick 为空，err 是微信给的 errMsg。
+        // 微信用透明原生按钮拿昵称头像；抖音走 RankPanel 按钮直调 DouyinBridge.RequestUserProfile。
         public static void ShowProfileButton(Rect screenRect, Action<string, string, string> got)
         {
             HideProfileButton();
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin) return;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             RectInt r = ToPhysical(screenRect);
             _infoBtn = WeChatWASM.WX.CreateUserInfoButton(r.x, r.y, r.width, r.height, "zh_CN", false);
             _infoBtn.OnTap(res =>
             {
-                // userInfo 是结构体，不能和 null 写在同一个三元表达式里。
                 if (res == null || string.IsNullOrEmpty(res.userInfo.nickName))
                 {
                     string err = res == null ? "no response" : (res.errCode + " " + res.errMsg);
@@ -215,11 +266,14 @@ namespace InkLine
 #endif
         }
 
-        // 拒绝过一次之后，微信不会再弹授权框，原生按钮点了直接失败。只能引去设置页重新打开。
-        // 弹窗的「去设置」也算用户点击，openSetting 才放行。done(true) 表示回来时已允许。
         public static void AskOpenSetting(string content, Action<bool> done)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                DouyinBridge.AskOpenSetting(content, done);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 WeChatWASM.WX.ShowModal(new WeChatWASM.ShowModalOption
@@ -253,29 +307,29 @@ namespace InkLine
 
         public static void HideProfileButton()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (_infoBtn == null) return;
             _infoBtn.Destroy();
             _infoBtn = null;
 #endif
         }
 
-        // 游戏圈入口也只能用微信原生按钮打开，同样透明地盖在 Unity 按钮上。
-        public static bool CanUseClub => CanAskProfile;
+        // 微信游戏圈入口；抖音端严格禁用（fail-closed）。
+        public static bool CanUseClub => !DouyinBridge.IsDouyin && CanAskProfile;
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         static WeChatWASM.WXGameClubButton _clubBtn;
 #endif
 
         public static void ShowClubButton(Rect screenRect)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin) return;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             RectInt r = ToWindow(screenRect);
             int font = Mathf.Max(16, r.height);
             if (_clubBtn != null)
             {
-                // 打开动画里每帧跟着走。反复销毁重建会闪，直接改 style。
                 WeChatWASM.WXGameClubButtonStyle s = _clubBtn.style;
                 s.left = r.x;
                 s.top = r.y;
@@ -285,8 +339,6 @@ namespace InkLine
                 s.lineHeight = font;
                 return;
             }
-            // 有的基础库只把文字排版盒当成热区。字号撑满按钮高度、文字居中，
-            // 热区才跟 style 的宽高一样，不会缩成左上角一个空格。
             _clubBtn = WeChatWASM.WX.CreateGameClubButton(new WeChatWASM.WXCreateGameClubButtonParam
             {
                 type = WeChatWASM.GameClubButtonType.text,
@@ -313,18 +365,21 @@ namespace InkLine
 
         public static void HideClubButton()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (_clubBtn == null) return;
             _clubBtn.Destroy();
             _clubBtn = null;
 #endif
         }
 
-        // 游戏圈数据是加密的，用登录时的 session_key 在云函数里解。
-        // done(encryptedData, iv, err)：err 为 null 表示拿到了。
         public static void GameClubData(int dataType, Action<string, string, string> done)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                done(null, null, "not wx");
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 WeChatWASM.WX.GetGameClubData(new WeChatWASM.GetGameClubDataOption
@@ -341,13 +396,18 @@ namespace InkLine
 
         static bool _shareOn;
 
-        // 右上角「转发」默认是灰的。启动后打开菜单，并用后台审核过的图。
-        // 朋友圈的回调要等首帧之后再挂，开屏阶段调会在鸿蒙上崩。
         public static void InstallShare()
         {
             if (_shareOn) return;
             _shareOn = true;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) return;
+                ShareCatalog.Card card = ShareCatalog.Pick();
+                DouyinBridge.InstallShare(card.Title, "");
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             try
             {
@@ -358,7 +418,6 @@ namespace InkLine
                 WeChatWASM.WX.OnShareAppMessage(MessageOf(ShareCatalog.Pick()), done =>
                 {
                     ShareCatalog.Card card = ShareCatalog.Pick();
-                    // 这套回调拿不到 from，右上角菜单是唯一的被动入口。
                     Analytics.ShareApp("wx_menu", card.Title, card.ImageUrl, card.ImageUrlId);
                     done(MessageOf(card));
                 });
@@ -376,10 +435,17 @@ namespace InkLine
 #endif
         }
 
-        // 游戏里主动拉起转发。编辑器里没有这个界面。
         public static void Share()
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) return;
+                ShareCatalog.Card dyCard = ShareCatalog.Pick();
+                Analytics.ShareApp("dy_share_game", dyCard.Title, "", "");
+                DouyinBridge.ShareAppMessage(dyCard.Title, "", null, null);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return;
             ShareCatalog.Card card = ShareCatalog.Pick();
             Analytics.ShareApp("api_share_game", card.Title, card.ImageUrl, card.ImageUrlId);
@@ -391,17 +457,25 @@ namespace InkLine
         static Action _shareNo;
         static float _shareAt;
 
-        // 拉起续命转发。微信不告诉有没有真发出去，回来时按离开时长判断。
-        // 编辑器没有转发界面，直接当成功，方便把复活流程走通。
         public static void ShareForReward(Action onOk, Action onNo)
         {
             ShareForReward(ShareCatalog.PickRevive(), "battle_revive", onOk, onNo);
         }
 
-        // 拉起一次带回调用的转发。entry 用来分开经分，续命是 battle_revive，游戏圈刷新是 gameclub_refresh。
         public static void ShareForReward(ShareCatalog.Card card, string entry, Action onOk, Action onNo)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor)
+                {
+                    onOk?.Invoke();
+                    return;
+                }
+                Analytics.ShareApp(entry, card.Title, "", "");
+                DouyinBridge.ShareAppMessage(card.Title, "", onOk, onNo);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor)
             {
                 onOk?.Invoke();
@@ -412,7 +486,6 @@ namespace InkLine
             _shareAt = Time.realtimeSinceStartup;
             try
             {
-                // 先入队再拉起。微信一切到转发界面就会 OnHide，写在后面的话这次经分会被重启丢掉。
                 Analytics.ShareApp(entry, card.Title, card.ImageUrl, card.ImageUrlId);
                 WeChatWASM.WX.ShareAppMessage(ActiveOf(card));
             }
@@ -429,7 +502,6 @@ namespace InkLine
 #endif
         }
 
-        // 从转发界面回来。待得太短当成没发出去，不发奖。
         public static void FinishShareReturn()
         {
             if (_shareOk == null && _shareNo == null) return;
@@ -446,9 +518,10 @@ namespace InkLine
         {
             _shareOk = null;
             _shareNo = null;
+            if (DouyinBridge.IsDouyin) DouyinBridge.CancelShare();
         }
 
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
         static WeChatWASM.WXShareAppMessageParam MessageOf(ShareCatalog.Card card)
         {
             var p = new WeChatWASM.WXShareAppMessageParam
@@ -487,10 +560,16 @@ namespace InkLine
         }
 #endif
 
-        // 从游戏圈切回来时刷新进度。编辑器里没有，返回 false。
         public static bool OnShow(Action show)
         {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) return false;
+                DouyinBridge.Init();
+                DouyinBridge.AppShown += show;
+                return true;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (Application.isEditor) return false;
             WeChatWASM.WX.OnShow(_ => show());
             return true;
@@ -499,8 +578,6 @@ namespace InkLine
 #endif
         }
 
-        // 游戏圈按钮的 style 是逻辑像素，SDK 不再缩放。
-        // 宽高分开换算。只拿宽度的比例去乘高度时，长屏上热区会整块错位。
         static RectInt ToWindow(Rect screenRect)
         {
             float winW = Num(SystemInfo(), "windowWidth");
@@ -514,7 +591,6 @@ namespace InkLine
                 Mathf.Max(1, Mathf.RoundToInt(screenRect.height * sy)));
         }
 
-        // 昵称按钮的 JS 会再除 devicePixelRatio。Unity 屏幕若已是逻辑像素，这里先乘回去。
         static RectInt ToPhysical(Rect screenRect)
         {
             float winW = Num(SystemInfo(), "windowWidth");
@@ -533,8 +609,6 @@ namespace InkLine
                 Mathf.Max(1, Mathf.RoundToInt(screenRect.height * scale)));
         }
 
-        // 玩家昵称什么字都可能有，游戏字体只切了用到的几百个字。
-        // 真机拿微信的系统字体；编辑器里用本机字体。拿不到回调 null。
         static Font _sysFont;
         static bool _sysFontAsked;
         static Action<Font> _sysFontWait;
@@ -545,13 +619,18 @@ namespace InkLine
             _sysFontWait += done;
             if (_sysFontAsked) return;
             _sysFontAsked = true;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
-            if (!Application.isEditor)
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
+            if (!Application.isEditor && !DouyinBridge.IsDouyin)
             {
                 WeChatWASM.WX.GetWXFont(null, f => FinishFont(f));
                 return;
             }
 #endif
+            if (DouyinBridge.IsDouyin && !Application.isEditor)
+            {
+                FinishFont(null);
+                return;
+            }
             FinishFont(Font.CreateDynamicFontFromOSFont(
                 new[] { "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Arial Unicode MS" }, 28));
         }
@@ -566,24 +645,25 @@ namespace InkLine
 
         public static void KeepRuntime()
         {
+            if (DouyinBridge.IsDouyin) return;
             var wx = WxType();
             wx?.GetMethod("GetSystemInfoSync", Type.EmptyTypes)?.Invoke(null, null);
         }
 
         public static void OverrideTouch(GameObject es)
         {
+            if (DouyinBridge.IsDouyin) return;
             var t = Type.GetType("WXTouchInputOverride, Wx") ?? Type.GetType("WXTouchInputOverride");
             if (t == null || es.GetComponent(t) != null) return;
             es.AddComponent(t);
         }
 
-        // 编辑器，或微信开发者工具的模拟器。真机（ios / android / ohos / windows）一律 false。
-        // 问不到平台就当真机，GM 入口不会出现。
         public static bool IsSimulator
         {
             get
             {
                 if (Application.isEditor) return true;
+                if (DouyinBridge.IsDouyin) return DouyinBridge.IsDevtools;
                 try
                 {
                     object raw = Member(SystemInfo(), "platform");
@@ -601,7 +681,8 @@ namespace InkLine
         {
             get
             {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+                if (DouyinBridge.IsDouyin && !Application.isEditor) return true;
+#if DOUYIN_MINIGAME || UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
                 return true;
 #else
                 string p = Application.platform.ToString();
@@ -611,17 +692,19 @@ namespace InkLine
             }
         }
 
-        // 右上角那个胶囊按钮（「···」+「⊙」）是微信画在游戏画布之上的，
-        // 既不在 Screen.safeArea 里，Unity 也看不见它 —— 顶栏那排数值就这么被压住了。
-        // 返回胶囊下沿占屏幕高度的比例（0~1），拿不到返回 -1。
-        // 每帧都会问（ScreenFit.Apply 在 Update 里），所以只算一次；胶囊不会动。
         static float _capsule = float.NaN;
 
         public static float CapsuleBottomFrac()
         {
             if (!float.IsNaN(_capsule)) return _capsule;
-            // 拿不到接口时的兜底：状态栏 + 胶囊在常见竖屏机型上大约占屏高的 9.5%。
-            // 只在真机上兜底 —— 编辑器里没有胶囊，白让出一条会看不出真实排版。
+            if (DouyinBridge.IsDouyin)
+            {
+                if (Application.isEditor) { _capsule = -1f; return _capsule; }
+                _capsule = 0.095f;
+                if (DouyinBridge.TryGetSafeAreaFracs(out _, out _, out float dyCap) && dyCap > 0f)
+                    _capsule = dyCap;
+                return _capsule;
+            }
             _capsule = IsMiniGame ? 0.095f : -1f;
             try
             {
@@ -632,22 +715,22 @@ namespace InkLine
                 float screenH = Num(SystemInfo(), "screenHeight");
                 if (bottom > 0f && screenH > 0f) _capsule = bottom / screenH;
             }
-            catch (Exception)
-            {
-                // 老版本基础库没有这个接口，兜底值已经设好了
-            }
+            catch (Exception) { }
             return _capsule;
         }
 
-        // 微信自己报的安全区，单位和 screenHeight 一致。团结导出的包里
-        // Screen.safeArea 不一定填得对（刘海机上会退化成全屏），所以两边取大的那个。
-        // 返回上下内缩占屏高的比例；拿不到就都是 -1。
         static Vector2 _inset = new Vector2(float.NaN, float.NaN);
 
         public static Vector2 SafeInsetFrac()
         {
             if (!float.IsNaN(_inset.x)) return _inset;
             _inset = new Vector2(-1f, -1f);
+            if (DouyinBridge.IsDouyin)
+            {
+                if (!Application.isEditor && DouyinBridge.TryGetSafeAreaFracs(out float top, out float bot, out _))
+                    _inset = new Vector2(top, bot);
+                return _inset;
+            }
             try
             {
                 object sys = SystemInfo();
@@ -658,9 +741,7 @@ namespace InkLine
                 if (screenH > 0f && bottom > top && bottom <= screenH)
                     _inset = new Vector2(top / screenH, (screenH - bottom) / screenH);
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
             return _inset;
         }
 
@@ -670,8 +751,6 @@ namespace InkLine
             return wx?.GetMethod("GetSystemInfoSync", Type.EmptyTypes)?.Invoke(null, null);
         }
 
-        // 微信 SDK 里这些结构体有时是字段有时是属性，数值类型也不统一（float / double / int），
-        // 所以统一按名字取再 Convert，别按具体类型强转。
         static object Member(object o, string name)
         {
             if (o == null) return null;
@@ -692,7 +771,8 @@ namespace InkLine
         {
             get
             {
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+                if (DouyinBridge.IsDouyin) return false;
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
                 return !Application.isEditor;
 #else
                 return false;
@@ -703,7 +783,12 @@ namespace InkLine
         public static void CopyText(string text)
         {
             if (string.IsNullOrEmpty(text)) return;
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                DouyinBridge.CopyText(text);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 try
@@ -731,7 +816,12 @@ namespace InkLine
                 done?.Invoke(false, "empty_appid");
                 return;
             }
-#if UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN
+            if (DouyinBridge.IsDouyin)
+            {
+                DouyinBridge.NavigateToMiniProgram(appId, path, done);
+                return;
+            }
+#if WECHAT_WASM_SDK && !DOUYIN_MINIGAME && (UNITY_MINIGAME || WEIXINMINIGAME || UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN)
             if (!Application.isEditor)
             {
                 try

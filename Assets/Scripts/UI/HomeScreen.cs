@@ -378,6 +378,8 @@ namespace InkLine
                 if (Mathf.Approximately(scale, _fitScale) && Mathf.Approximately(cw, _fitW) && Mathf.Approximately(ch, _fitH))
                 {
                     HomeReskin.FitStage(_view);
+                    PositionDouyinEntries();
+                    PositionCrossPromoButton();
                     HomeReskin.FitDungeon(_view);
                     FitStudy();
                     return;
@@ -416,6 +418,8 @@ namespace InkLine
                 }
             }
             HomeReskin.FitStage(_view);
+            PositionDouyinEntries();
+            PositionCrossPromoButton();
             if (_chests != null) HomeReskin.FitChests(_chests.Root);
             var stam = _stamina != null ? _stamina.rectTransform.parent as RectTransform : null;
             var ink = _ink != null ? _ink.rectTransform.parent as RectTransform : null;
@@ -1412,6 +1416,7 @@ namespace InkLine
             if (ev != null) ev.gameObject.SetActive(true);
             PaintLock(ev, !_meta.EventOpen);
             RedDot(ev, _meta.EventOpen && (_meta.EventHasClaim() || (!_meta.EventDone && _meta.EventPlaysLeft > 0)));
+            RefreshDouyinEntries();
             RefreshCrossPromo();
         }
 

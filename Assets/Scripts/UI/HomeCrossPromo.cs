@@ -117,6 +117,9 @@ namespace InkLine
             if (_crossPromoBtn == null) return;
             var rt = (RectTransform)_crossPromoBtn.transform;
             float topDesignY = _meta.GiftClaimed ? 332f : 444f;
+            // 抖音右列有「桌面」贴纸时自动顺延一格（+112），杜绝双贴纸重叠
+            if (_dyDesktopBtn != null && _dyDesktopBtn.gameObject.activeSelf)
+                topDesignY += 112f;
             if (HomeReskin.Ready)
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);

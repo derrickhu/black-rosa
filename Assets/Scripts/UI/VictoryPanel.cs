@@ -18,6 +18,8 @@ namespace InkLine
         public Action OpenStarChest;      // 本章刚满星，当场打开炮台宝箱
         public Action Forge;              // 解锁卡上「去炮台」
         public Action<int> Skin;          // 新炮台卡上「去看看」，炮台页停在那一款
+        public Action ShareVideo;         // 抖音录屏分享（「拍抖音」），仅玩家点击触发
+        public string ShareVideoLabel;
         // 新手指引：只弹词条卡，卡上只留「去炮台」。卡摆好后把按钮交出去给遮罩镂空；没有卡就交 null。
         public bool Guide;
         public Action<RectTransform> OnCard;
@@ -543,8 +545,10 @@ namespace InkLine
                 return;
             }
 
-            // 下方轻文字入口「返回首页」
-            _home = ResultKit.Group(parent, "home", new Vector2(0f, homeY), new Vector2(220f, 52f));
+            // 下方轻文字入口「返回首页」（抖音有录屏时右侧并排轻型「拍抖音」按钮，仅玩家点击触发）
+            bool showVideo = DouyinBridge.IsDouyin && DouyinBridge.HasRecordedVideo && a.ShareVideo != null;
+            float homeX = showVideo ? -120f : 0f;
+            _home = ResultKit.Group(parent, "home", new Vector2(homeX, homeY), new Vector2(200f, 52f));
             var hit = _home.GetComponent<Image>();
             hit.color = new Color(1f, 1f, 1f, 0.005f);
             hit.raycastTarget = true;
@@ -552,9 +556,17 @@ namespace InkLine
             hBtn.transition = Selectable.Transition.None;
             hBtn.targetGraphic = hit;
             hBtn.onClick.AddListener(() => a.Home?.Invoke());
-            ModalKit.OutlinedText(_home, "t", "返回首页", 20, 0f, 8f, 220f, 36f,
+            ModalKit.OutlinedText(_home, "t", "返回首页", 20, 0f, 8f, 200f, 36f,
                 InkTheme.Hex("CFC6B8"), TextAnchor.MiddleCenter, 1.4f);
             _anim.Pop(_home, at + 0.18f, 0.28f);
+
+            if (showVideo)
+            {
+                var recGroup = ResultKit.Group(parent, "dy_video", new Vector2(110f, homeY), new Vector2(176f, 52f));
+                string recTxt = string.IsNullOrEmpty(a.ShareVideoLabel) ? "拍抖音" : a.ShareVideoLabel;
+                ModalKit.HexBtn(recGroup, "sm_cyan", 0f, 0f, recTxt, () => a.ShareVideo?.Invoke(), out _);
+                _anim.Pop(recGroup, at + 0.22f, 0.28f);
+            }
         }
 
         // 看完广告（开箱演出收下之后）：墨数字从现值滚到两倍，按钮收起来。

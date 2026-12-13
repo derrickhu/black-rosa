@@ -19,7 +19,7 @@ namespace InkLine
         const float RowH = 172f;
         const float RowStep = 186f;
 
-        const string WechatTitle = "微信礼包";
+        static string DefaultGiftTitle => DouyinBridge.IsDouyin ? "平台礼包" : "微信礼包";
         const string WechatBody = "礼包已送到，点击右侧领取";
 
         static readonly (string icon, string tone)[] GoodsSpec =
@@ -106,7 +106,7 @@ namespace InkLine
                 0f, 0f, RowW, RowH, false);
 
             ModalKit.Pic(card, "wax", "Ui/modal_ico_waxmail", 18f, 16f, 30f, 30f, true);
-            ModalKit.SolidText(card, "title", WechatTitle, 20, 56f, 14f, 404f, 32f,
+            ModalKit.SolidText(card, "title", DefaultGiftTitle, 20, 56f, 14f, 404f, 32f,
                 ModalKit.TextDark, TextAnchor.MiddleLeft, true);
 
             var expTag = ModalKit.Tag(card, "Ui/modal_tag_slate", 472f, 15f, 110f, 26f, "剩 30 天", false, 13);
@@ -204,7 +204,7 @@ namespace InkLine
             card.gameObject.SetActive(true);
             ModalKit.TopLeft(card, 0f, y, RowW, RowH);
 
-            string title = string.IsNullOrEmpty(row.title) ? WechatTitle : row.title;
+            string title = string.IsNullOrEmpty(row.title) ? DefaultGiftTitle : row.title;
             string body = string.IsNullOrEmpty(row.body) ? WechatBody : row.body;
             var titleTxt = card.Find("title")?.GetComponent<Text>();
             if (titleTxt != null) titleTxt.text = title;
