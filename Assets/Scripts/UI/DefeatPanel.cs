@@ -76,42 +76,50 @@ namespace InkLine
         {
             List<Advice> list = a.Advice ?? new List<Advice>();
             int n = list.Count;
-            const float W = 196f, H = 236f, Gap = 16f;
-            float span = n * W + (n - 1) * Gap;
+            // UiKit.Label 对 <28 号字会 +4 放大；给足卡片宽高与纵向留白，2 张宽排、3 张略收，杜绝标题/说明/缺口/按钮重叠。
+            float w = n <= 2 ? 248f : 212f;
+            float gap = n <= 2 ? 24f : 14f;
+            const float H = 286f;
+            float span = n * w + Mathf.Max(0, n - 1) * gap;
             for (int i = 0; i < n; i++)
             {
                 Advice ad = list[i];
-                float x = -span * 0.5f + W * 0.5f + i * (W + Gap);
-                var card = ResultKit.Group(stage, "adv" + i, new Vector2(x, -192f), new Vector2(W, H));
-                UiKit.Stroke(card, "bg", Vector2.zero, new Vector2(W, H), Pin.Center, 5f,
+                float x = -span * 0.5f + w * 0.5f + i * (w + gap);
+                var card = ResultKit.Group(stage, "adv" + i, new Vector2(x, -216f), new Vector2(w, H));
+                UiKit.Stroke(card, "bg", Vector2.zero, new Vector2(w, H), Pin.Center, 5f,
                     fill: ad.Ready ? InkTheme.Hex("FFF6E2") : InkTheme.CardFace, radius: 26f);
-                if (ad.Icon != null) UiKit.Icon(card, ad.Icon, new Vector2(0f, 70f), 76f);
-                var title = UiKit.Label(card, "t", ad.Title, 26, new Vector2(0f, 16f), new Vector2(W - 12f, 36f));
+                if (ad.Icon != null) UiKit.Icon(card, ad.Icon, new Vector2(0f, 96f), 68f);
+                int titleLen = ad.Title != null ? ad.Title.Length : 0;
+                int titleSz = n >= 3 && titleLen >= 6 ? 18 : titleLen >= 6 ? 20 : 21;
+                var title = UiKit.Label(card, "t", ad.Title, titleSz, new Vector2(0f, 38f), new Vector2(w - 20f, 34f));
                 UiKit.Bold(title);
-                var line = UiKit.Label(card, "l", ad.Line, 19, new Vector2(0f, -20f), new Vector2(W - 24f, 40f));
+                var line = UiKit.Label(card, "l", ad.Line, 15, new Vector2(0f, -4f), new Vector2(w - 24f, 48f));
                 line.horizontalOverflow = HorizontalWrapMode.Wrap;
+                line.lineSpacing = 1.05f;
                 line.color = InkTheme.TextMid;
-                var need = UiKit.Label(card, "n", ad.Need, 20, new Vector2(0f, -54f), new Vector2(W - 12f, 30f));
+
+                bool hasBtn = ad.Tab >= 0 && a.Improve != null;
+                var need = UiKit.Label(card, "n", ad.Need, 16, new Vector2(0f, hasBtn ? -50f : -80f), new Vector2(w - 20f, 28f));
                 need.color = ad.Ready ? InkTheme.Accel : InkTheme.Rose;
                 UiKit.Bold(need);
 
-                if (ad.Tab >= 0 && a.Improve != null)
+                if (hasBtn)
                 {
                     int tab = ad.Tab;
                     string kind = ad.Ready ? "sm_yellow" : "sm_gray";
-                    var slot = ResultKit.Group(card, "go", new Vector2(0f, -86f), new Vector2(132f, 51f));
+                    var slot = ResultKit.Group(card, "go", new Vector2(0f, -102f), new Vector2(132f, 51f));
                     ModalKit.HexBtn(slot, kind, 0f, 0f, "去提升", () => a.Improve(tab), out _);
                 }
                 float t0 = at + i * 0.12f;
                 _anim.Pop(card, t0, 0.34f).At(t0 + 0.05f, AudioBus.Tap);
-                if (ad.Ready && ad.Tab >= 0) _anim.Breathe(card, t0 + 0.5f, 0.025f, 1.2f);
+                if (ad.Ready && hasBtn) _anim.Breathe(card, t0 + 0.5f, 0.025f, 1.2f);
             }
             return at + n * 0.12f + 0.3f;
         }
 
         void BuildButtons(RectTransform stage, DefeatArgs a, float at)
         {
-            var g = ResultKit.Group(stage, "retry", new Vector2(0f, -378f), new Vector2(314f, 80f));
+            var g = ResultKit.Group(stage, "retry", new Vector2(0f, -414f), new Vector2(314f, 80f));
             string retryKind = a.CanRetry ? "wide_yellow" : "wide_gray";
             var btn = ModalKit.HexBtn(g, retryKind, 0f, 0f, "再来一次", () =>
             {
@@ -123,7 +131,7 @@ namespace InkLine
             _anim.Pop(g, at, 0.34f);
             if (a.CanRetry) _anim.Breathe(g, at + 0.4f, 0.04f, 1.3f);
 
-            var hg = ResultKit.Group(stage, "home", new Vector2(0f, -470f), new Vector2(176f, 63f));
+            var hg = ResultKit.Group(stage, "home", new Vector2(0f, -502f), new Vector2(176f, 63f));
             ModalKit.HexBtn(hg, "md_gray", 0f, 0f, "回首页", () => a.Home?.Invoke(), out _);
             _anim.Pop(hg, at + 0.12f, 0.3f);
         }
