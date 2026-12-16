@@ -183,6 +183,43 @@ namespace InkLine
                     CueOr("hit_wind", "hit", 0.80f, 0.08f, 1.12f);
                     Cue("hit_ice", 0.65f, 0.08f, 0.04f, 1.16f);
                     break;
+                case PairFx.ChainSnap:
+                    CueOr("hit_blade", "hit", 0.78f, 0.07f, Random.Range(1.06f, 1.18f));
+                    CueOr("sfx_seal", "chime", 0.45f, 0.09f, 1.22f);
+                    break;
+                case PairFx.WaterMirror:
+                    CueOr("hit_ice", "chime", 0.84f, 0.08f, 1.14f);
+                    CueOr("sfx_riposte", "hit_blade", 0.56f, 0.08f, 1.22f);
+                    break;
+                case PairFx.WealthShadow:
+                    CueOr("chime", "res_star", 0.88f, 0.08f, 1.10f);
+                    CueOr("hit_heavy", "hit", 0.62f, 0.09f, 1.06f);
+                    break;
+                case PairFx.GuardRebound:
+                    HeroDuck(0.16f);
+                    CueOr("sfx_riposte", "chime", 0.94f, 0.09f, 0.92f);
+                    CueOr("hit_heavy", "boom", 0.72f, 0.10f, 1.04f);
+                    break;
+                case PairFx.ChainBreak:
+                    HeroDuck(0.16f);
+                    CueOr("sfx_thundercut", "hit_blade", 0.92f, 0.10f, 0.96f);
+                    CueOr("hit_heavy", "boom", 0.76f, 0.10f, 1.06f);
+                    break;
+                case PairFx.SeaCrush:
+                    HeroDuck(0.24f);
+                    CueOr("sfx_collapse", "boom", 0.98f, 0.16f, 0.90f);
+                    CueOr("hit_ice", "hit_wind", 0.66f, 0.12f, 0.86f);
+                    break;
+                case PairFx.ChainCleave:
+                    HeroDuck(0.22f);
+                    CueOr("sfx_thundercut", "hit_blade", 0.98f, 0.12f, 1.04f);
+                    CueOr("sfx_seal", "chime", 0.62f, 0.10f, 1.18f);
+                    break;
+                case PairFx.MirrorExecute:
+                    HeroDuck(0.26f);
+                    CueOr("sfx_needle", "boom", 1f, 0.15f, 1.06f);
+                    CueOr("sfx_riposte", "chime", 0.76f, 0.10f, 1.24f);
+                    break;
             }
         }
         public static void ItemFire(float pitch) => CueOr("item_fire", "spell", 0.8f, 0.12f, pitch);

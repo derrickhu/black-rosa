@@ -769,12 +769,12 @@ namespace InkLine
             title.font = UiKit.FontBold;
             title.fontStyle = FontStyle.Normal;
             title.color = Cream;
-            title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 18;
-            title.resizeTextMaxSize = 28;
+            int len = title.text != null ? title.text.Length : 0;
+            title.resizeTextForBestFit = false;
+            title.fontSize = len >= 8 ? 22 : len >= 7 ? 24 : 26;
             title.horizontalOverflow = HorizontalWrapMode.Overflow;
             title.verticalOverflow = VerticalWrapMode.Overflow;
-            Seat(title, TitleLift, 96f, 14f, 22f, 22f);
+            Seat(title, TitleLift, len >= 8 ? 82f : 96f, 14f, 22f, 22f);
         }
 
         // 按字形居中，再把字抬到色块中线。left/right/bottom/top 是相对按钮的边距。

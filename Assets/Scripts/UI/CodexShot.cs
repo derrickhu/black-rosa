@@ -98,6 +98,9 @@ namespace InkLine
             m.Mark(t.C, 1);
             if (t.A == CardId.Heng && t.B == CardId.Sao) m.WordLook = WordId.Sweep;
             else if (t.A == CardId.Tian && t.B == CardId.Fa) m.WordLook = WordId.HeavenPunish;
+            else if (t.A == CardId.Qian && t.B == CardId.Jun) m.WordLook = WordId.Crush;
+            else if (t.A == CardId.Link && t.B == CardId.Slash) m.WordLook = WordId.Cleave;
+            else if (t.A == CardId.Sec && t.B == CardId.Kill) m.WordLook = WordId.InstantKill;
             SignatureTrios.Apply(m);
             int copies = t.A == CardId.Split ? 3 : 1;
             Show(m, 1, copies);

@@ -115,6 +115,14 @@ namespace InkLine
                 case PairFx.Seal: _pool.SealMark(fx.A, fx.Size); break;
                 case PairFx.Ghost: _pool.Ghost(fx.A, fx.Size); break;
                 case PairFx.Soul: _pool.Soul(fx.A, fx.Size); break;
+                case PairFx.ChainSnap: _pool.ChainSnap(fx.A, fx.Size); break;
+                case PairFx.WaterMirror: _pool.WaterMirror(fx.A, fx.Size); break;
+                case PairFx.WealthShadow: _pool.WealthShadow(fx.A, fx.Size); break;
+                case PairFx.GuardRebound: _pool.GuardRebound(fx.A, fx.Size); break;
+                case PairFx.ChainBreak: _pool.ChainBreak(fx.A, fx.Size); break;
+                case PairFx.SeaCrush: _pool.SeaCrush(fx.A, fx.Size); break;
+                case PairFx.ChainCleave: _pool.ChainCleave(fx.A, fx.Size); break;
+                case PairFx.MirrorExecute: _pool.MirrorExecute(fx.A, fx.Size); break;
             }
         }
 
@@ -1147,6 +1155,207 @@ namespace InkLine
                 b.S1 = b.S0 * 0.2f;
                 b.Delay = Random.Range(0f, 0.05f);
             }
+        }
+
+        // ---- 第四幕（第 20–22 章）专属高标命中演出 ----
+
+        // 链：朱金锁环瞬时卡扣 + 崩飞碎链火花。
+        void ChainSnap(Vector2 at, float size)
+        {
+            float s = Mathf.Clamp(size, 0.75f, 1.35f);
+            Color core = InkTheme.Hex("FFF4C8");
+            Color mid = InkTheme.Hex("E83246");
+            Color rim = InkTheme.Hex("3B0B14");
+            Bit ring = FlowBit(InkFlowArt.RingMask(), at, OrderTop, core, mid, rim,
+                new Vector4(-2.2f, 1.6f, 1f, 0.8f), 0.16f, 0.30f, 0.38f);
+            ring.S0 = Size(ring.Sr.sprite, s * 1.25f);
+            ring.S1 = Size(ring.Sr.sprite, s * 0.52f);
+            ring.Curve = ScaleCurve.ShrinkIn;
+            ring.Spin = -320f;
+            Glow("chain_burst", at, s * 0.45f, s * 1.15f, 0.26f, OrderHit, 0f);
+            BurstSparks(at, 7, core, InkTheme.ChainHi, 2.2f, 4.6f, 0.28f, 0.10f, OrderTop + 1, 5.0f, 0.20f);
+        }
+
+        // 水镜（水+镜）：青晶镜面水纹涟漪双层炸开 + 斜向碎晶棱光。
+        void WaterMirror(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.0f, size);
+            Color core = InkTheme.Hex("ECFFFF");
+            Color mid = InkTheme.Hex("38C8F2");
+            Color rim = InkTheme.Hex("0F3A66");
+            Bit r1 = FlowBit(InkFlowArt.RingMask(), at, OrderGround + 1, core, mid, rim,
+                new Vector4(1.8f, -1.6f, 1f, 0.5f), 0.14f, 0.42f, 0.30f);
+            r1.S0 = Size(r1.Sr.sprite, s * 0.38f);
+            r1.S1 = Size(r1.Sr.sprite, s * 1.65f);
+            Bit r2 = FlowBit(InkFlowArt.RingMask(), at, OrderHit, core, InkTheme.TideHi, rim,
+                new Vector4(-2.0f, -1.4f, 1f, 0.6f), 0.16f, 0.36f, 0.32f, 0.05f);
+            r2.S0 = Size(r2.Sr.sprite, s * 0.28f);
+            r2.S1 = Size(r2.Sr.sprite, s * 1.32f);
+            Flash(at, s * 0.24f, s * 1.05f, 0.15f);
+            BurstShards(at, 6, core, mid, 0.14f, 0.22f, 2.2f, 4.4f, 0.44f, at.y - 0.18f, OrderTop, 0f);
+            BurstSparks(at, 8, core, mid, 2.4f, 5.2f, 0.30f, 0.10f, OrderTop + 1, 4.8f, 0.22f);
+        }
+
+        // 招财影（财+影）：暗紫幻影震波 + 金元宝喷涌震晕环。
+        void WealthShadow(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.0f, size);
+            Color core = InkTheme.Hex("FFF6C2");
+            Color mid = InkTheme.Hex("B25CFF");
+            Color rim = InkTheme.Hex("240C3D");
+            Bit ring = FlowBit(InkFlowArt.RingMask(), at, OrderHit, core, mid, rim,
+                new Vector4(2.2f, -2.0f, 1f, 0.7f), 0.18f, 0.36f, 0.30f);
+            ring.S0 = Size(ring.Sr.sprite, s * 0.35f);
+            ring.S1 = Size(ring.Sr.sprite, s * 1.55f);
+            ring.Curve = ScaleCurve.PopBack;
+            Sprite coin = InkFx.Coin();
+            for (int i = 0; i < 6; i++)
+            {
+                Bit c = Add(coin, at, OrderTop + 1, Color.white, false);
+                c.Vel = new Vector2(Random.Range(-1.9f, 1.9f), Random.Range(2.4f, 4.0f));
+                c.Gravity = -10.5f;
+                c.Life = 0.52f;
+                c.S0 = c.S1 = Vector2.one * Random.Range(0.18f, 0.26f);
+                c.Spin = Random.Range(-420f, 420f);
+            }
+            BurstSparks(at, 8, core, InkTheme.CoinFace, 2.4f, 5.0f, 0.30f, 0.11f, OrderTop + 2, 4.5f, 0.20f);
+        }
+
+        // 金壁回澜（护+返）：底线金盾青澜折返波弧 + 竖向金青反击流光。
+        void GuardRebound(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.1f, size);
+            Color core = InkTheme.Hex("FFFBE0");
+            Color mid = InkTheme.Hex("F5B82E");
+            Color rim = InkTheme.Hex("4D2608");
+            Color teal = InkTheme.Hex("38E8CE");
+            Bit arc = FlowBit(InkFlowArt.SlashArc(), at, OrderTop, core, mid, rim,
+                new Vector4(0f, 2.4f, 0f, 0f), 0.14f, 0.34f, 0.32f);
+            arc.S0 = Size(arc.Sr.sprite, new Vector2(s * 0.85f, s * 0.65f));
+            arc.S1 = Size(arc.Sr.sprite, new Vector2(s * 1.55f, s * 1.05f));
+            arc.Curve = ScaleCurve.PopBack;
+            FlowRibbon(at, at + Vector2.up * (s * 1.35f), 0f, 0.26f, 0.12f, InkTheme.Hex("0E4540"), teal, core, 0f);
+            Flash(at, s * 0.26f, s * 1.2f, 0.16f);
+            BurstSparks(at, 10, core, teal, 2.8f, 5.8f, 0.32f, 0.11f, OrderTop + 1, 4.8f, 0.24f);
+        }
+
+        // 锁心破（链+破）：朱金碎甲十字裂斩 + 崩碎铁链与红晶碎块。
+        void ChainBreak(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.05f, size);
+            Color core = InkTheme.Hex("FFF2D4");
+            Color mid = InkTheme.Hex("E82E42");
+            Color rim = InkTheme.Hex("3D0A10");
+            float rot = Random.Range(-15f, 15f);
+            for (int i = 0; i < 2; i++)
+            {
+                Bit sl = FlowBit(InkFlowArt.SlashArc(), at, OrderTop, core, i == 0 ? mid : InkTheme.ChainHi, rim,
+                    new Vector4(0f, -2.0f, 0f, 0f), 0.16f, 0.30f, 0.35f, i * 0.04f);
+                sl.S0 = Size(sl.Sr.sprite, new Vector2(s * 0.55f, s * 1.0f));
+                sl.S1 = Size(sl.Sr.sprite, new Vector2(s * 1.25f, s * 1.55f));
+                sl.Curve = ScaleCurve.PopBack;
+                sl.Sr.transform.localRotation = Quaternion.Euler(0f, 0f, rot + (i == 0 ? -40f : 40f));
+            }
+            Glow("chain_burst", at, s * 0.5f, s * 1.45f, 0.32f, OrderHit, 0f);
+            BurstShards(at, 7, InkTheme.ChainHi, mid, 0.16f, 0.25f, 2.5f, 4.8f, 0.48f, at.y - 0.18f, OrderTop + 1, 0f);
+            BurstSparks(at, 9, core, mid, 2.6f, 5.4f, 0.30f, 0.11f, OrderTop + 2, 5.0f, 0.22f);
+        }
+
+        // 镇海千钧（千+钧+聚）：靛海聚拢双螺旋 + 金铜镇海巨印砸地冲击波！
+        void SeaCrush(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.35f, size);
+            Color seaCore = InkTheme.Hex("E8FFFF");
+            Color seaMid = InkTheme.Hex("249CE0");
+            Color seaRim = InkTheme.Hex("0B2A4A");
+            Color goldMid = InkTheme.Hex("F2B632");
+            Color goldRim = InkTheme.Hex("4A2E08");
+
+            // 1) 向心聚拢双海漩丝带
+            FlowSpiral(at, s * 0.92f, s * 0.16f, 0f, 1.1f, 0.28f, 0.10f, seaRim, seaMid, seaCore, 0f);
+            FlowSpiral(at, s * 0.92f, s * 0.16f, Mathf.PI, 1.1f, 0.28f, 0.10f, goldRim, goldMid, seaCore, 0.02f);
+
+            // 2) 落点裂纹 + 镇海双环震爆
+            Bit crack = FlowBit(InkFlowArt.CrackRing(), at, OrderGround, seaCore, goldMid, goldRim,
+                new Vector4(0f, 0f, 0f, 0f), 0.06f, 0.65f, 0.50f, 0.06f);
+            crack.S0 = Size(crack.Sr.sprite, s * 0.45f);
+            crack.S1 = Size(crack.Sr.sprite, s * 1.65f);
+            crack.Curve = ScaleCurve.PopBack;
+
+            Bit wave = FlowBit(InkFlowArt.RingMask(), at, OrderHit, seaCore, seaMid, seaRim,
+                new Vector4(2.2f, -1.8f, 1f, 0.8f), 0.18f, 0.40f, 0.30f, 0.06f);
+            wave.S0 = Size(wave.Sr.sprite, s * 0.35f);
+            wave.S1 = Size(wave.Sr.sprite, s * 1.85f);
+            wave.Curve = ScaleCurve.PopBack;
+
+            Flash(at, s * 0.30f, s * 1.55f, 0.18f, 0.06f);
+            BurstShards(at, 8, InkTheme.TideHi, goldMid, 0.18f, 0.28f, 2.8f, 5.4f, 0.54f, at.y - 0.20f, OrderTop + 1, 0.06f);
+            BurstSparks(at, 12, seaCore, goldMid, 3.0f, 6.2f, 0.34f, 0.12f, OrderTop + 2, 5.0f, 0.24f, 0.06f);
+            InkShake.Punch(Camera.main, Vector2.down, 0.34f);
+        }
+
+        // 连环绝斩（连+斩+链）：朱青双色绝斩十字弧 + 链网爆碎收割火花！
+        void ChainCleave(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.15f, size);
+            Color core = InkTheme.Hex("FFF6E0");
+            Color crim = InkTheme.Hex("FF324C");
+            Color azure = InkTheme.Hex("38C8FF");
+            Color rim = InkTheme.Hex("1D0B28");
+            for (int i = 0; i < 3; i++)
+            {
+                bool red = i % 2 == 0;
+                Bit sl = FlowBit(InkFlowArt.SlashArc(), at, OrderTop + 1, core, red ? crim : azure, rim,
+                    new Vector4(red ? 2.4f : -2.4f, -1.6f, 0f, 0f), 0.15f, 0.30f, 0.35f, i * 0.03f);
+                sl.S0 = Size(sl.Sr.sprite, new Vector2(s * 0.65f, s * 1.15f));
+                sl.S1 = Size(sl.Sr.sprite, new Vector2(s * 1.38f, s * 1.70f));
+                sl.Curve = ScaleCurve.PopBack;
+                sl.Sr.transform.localRotation = Quaternion.Euler(0f, 0f, -55f + i * 55f);
+            }
+            Glow("chain_burst", at, s * 0.55f, s * 1.55f, 0.30f, OrderHit, 0f);
+            Flash(at, s * 0.24f, s * 1.35f, 0.15f);
+            BurstSparks(at, 11, core, crim, 2.8f, 6.0f, 0.30f, 0.11f, OrderTop + 2, 5.2f, 0.25f);
+            BurstSparks(at, 6, core, azure, 2.4f, 5.2f, 0.28f, 0.10f, OrderTop + 2, 5.0f, 0.22f);
+            InkShake.Punch(Camera.main, Vector2.right, 0.24f);
+        }
+
+        // 镜花诛心（秒+杀+镜）：冰晶裂镜花瓣 + 绯红诛心绝命斩光！
+        void MirrorExecute(Vector2 at, float size)
+        {
+            float s = Mathf.Max(1.20f, size);
+            Color core = InkTheme.Hex("FFF5F9");
+            Color crimson = InkTheme.Hex("FF2458");
+            Color crystal = InkTheme.Hex("7AEBFF");
+            Color rim = InkTheme.Hex("2B081B");
+
+            // 裂镜冰环
+            Bit ring = FlowBit(InkFlowArt.RingMask(), at, OrderHit, core, crystal, rim,
+                new Vector4(-2.0f, 1.8f, 1f, 0.8f), 0.18f, 0.38f, 0.34f);
+            ring.S0 = Size(ring.Sr.sprite, s * 0.32f);
+            ring.S1 = Size(ring.Sr.sprite, s * 1.68f);
+            ring.Curve = ScaleCurve.PopBack;
+
+            // 诛心交叉绯红长斩
+            for (int i = 0; i < 2; i++)
+            {
+                Bit sl = FlowBit(InkFlowArt.SlashArc(), at, OrderTop + 1, core, crimson, rim,
+                    new Vector4(0f, -2.8f, 0f, 0f), 0.14f, 0.32f, 0.35f, i * 0.035f);
+                sl.S0 = Size(sl.Sr.sprite, new Vector2(s * 0.58f, s * 1.25f));
+                sl.S1 = Size(sl.Sr.sprite, new Vector2(s * 1.32f, s * 1.85f));
+                sl.Curve = ScaleCurve.PopBack;
+                sl.Sr.transform.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? -34f : 34f);
+            }
+            // 四角飞镜丝带
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (i * 90f + 45f) * Mathf.Deg2Rad;
+                Vector2 to = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (s * 1.15f);
+                FlowRibbon(at, to, 0.18f * (i % 2 == 0 ? 1f : -1f), 0.24f, 0.09f, rim, i % 2 == 0 ? crimson : crystal, core, 0.02f);
+            }
+            Flash(at, s * 0.30f, s * 1.50f, 0.16f);
+            BurstShards(at, 8, crystal, crimson, 0.15f, 0.26f, 2.8f, 5.6f, 0.48f, at.y - 0.18f, OrderTop + 2, 0f);
+            BurstSparks(at, 12, core, crimson, 3.0f, 6.4f, 0.32f, 0.11f, OrderTop + 3, 5.2f, 0.26f);
+            InkShake.Punch(Camera.main, Vector2.up, 0.30f);
         }
 
         void Spray(Vector2 at, int n, Sprite sprite, float size, float lo, float hi, float life, Color c, int order,

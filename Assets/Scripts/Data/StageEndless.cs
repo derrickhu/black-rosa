@@ -81,16 +81,16 @@ namespace InkLine
             new[] { Walker, Chubby, Tall, Ball, BigHead },
             new[] { Runner, Shield, Swarm, Strafer, Belt },
             new[] { Crawler, Splitter, Mender, Elite, Sprinter },
-            new[] { Bulwark, Warden, Shade, Monk, Drummer, Imp, RuneGuard, StarStepper },
+            new[] { Bulwark, Warden, Shade, Monk, Drummer, Imp, RuneGuard, StarStepper, TideWalker, ScrollKeeper, OriginGolem },
         };
         static readonly int[] EndlessTierFrom = { 0, 5, 15, 30 };
         static readonly EnemyId[] EndlessBosses =
         {
-            BossInkbag, BossTwin, BossThunder, BossMedic, BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial
+            BossInkbag, BossTwin, BossThunder, BossMedic, BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial, BossLeviathan, BossLibrarian, BossOrigin
         };
         static readonly EnemyId[] EndlessApexBosses =
         {
-            BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial
+            BossKing, BossShade, BossBell, BossJudge, BossAbyss, BossMirror, BossStar, BossCelestial, BossLeviathan, BossLibrarian, BossOrigin
         };
 
         public static float EndlessHp(int wave)
@@ -419,6 +419,9 @@ namespace InkLine
                 case Warden: return 1 + w / 15;
                 case Shade: return 2 + w / 10;
                 case Monk: return 1 + w / 20;
+                case TideWalker: return 2 + w / 15;
+                case ScrollKeeper: return 1 + w / 25;
+                case OriginGolem: return 1 + w / 30;
                 default: return -1;
             }
         }

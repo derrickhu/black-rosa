@@ -55,6 +55,15 @@ namespace InkLine
         public const int Seal = 16;       // 封
         public const int Ghost = 17;      // 影弹
         public const int Soul = 18;       // 失魂
+        // 第四幕（第 20–22 章）专属命中演出
+        public const int ChainSnap = 19;     // 链：朱金墨链拉结瞬间
+        public const int WaterMirror = 20;   // 水镜：双水纹裂镜脉冲
+        public const int WealthShadow = 21;  // 招财影：暗影紫金元宝爆发环
+        public const int GuardRebound = 22;  // 金壁回澜：底线金盾折返反击波纹
+        public const int ChainBreak = 23;    // 锁心破：朱红碎甲裂链十字爆
+        public const int SeaCrush = 24;      // 镇海千钧：靛海聚拢漩涡 + 金印震环
+        public const int ChainCleave = 25;   // 连环绝斩：朱青连环剑网收割斩
+        public const int MirrorExecute = 26; // 镜花诛心：冰绯镜花裂影诛心爆
 
         public int Kind;
         public Vector2 A;

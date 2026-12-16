@@ -122,13 +122,13 @@ namespace InkLine
         public static bool HasRadius(int key) =>
             key == (int)CardId.Water || key == (int)CardId.Thunder
             || key == (int)CardId.Gather || key == (int)CardId.Explode
-            || key == (int)CardId.Wealth;
+            || key == (int)CardId.Wealth || key == (int)CardId.Chain;
 
         static bool HasTime(int key) =>
             key == (int)CardId.Fire || key == (int)CardId.Poison || key == (int)CardId.Ice
             || key == (int)CardId.Water || key == (int)CardId.Thunder || key == (int)CardId.Stun
             || key == (int)CardId.Confuse || key == (int)CardId.Break || key == (int)CardId.Earth
-            || key == (int)CardId.Seal;
+            || key == (int)CardId.Seal || key == (int)CardId.Chain;
 
         static bool HasMove(int key) =>
             key == (int)CardId.Earth || key == (int)CardId.Wind || key == (int)CardId.Gather
@@ -370,6 +370,7 @@ namespace InkLine
                         case CardId.Thunder: return "连带范围";
                         case CardId.Gather: return "拉怪范围";
                         case CardId.Wealth: return "元宝波及";
+                        case CardId.Chain: return "牵链范围";
                         default: return "爆炸范围";
                     }
                 case SealType.Last: return key == (int)CardId.Earth ? "硬直时长" : "状态时长";
@@ -436,6 +437,7 @@ namespace InkLine
                 case CardId.Rebound: return "折返伤害";
                 case CardId.Explode: return "爆炸伤害";
                 case CardId.Mirror: return "镜影伤害";
+                case CardId.Chain: return "传导比例";
                 default: return "强度";
             }
         }
@@ -474,6 +476,7 @@ namespace InkLine
                 case CardId.Thunder: return "连带的半径变大";
                 case CardId.Gather: return "拉怪的半径变大";
                 case CardId.Wealth: return "金元宝弹跳震晕的半径变大";
+                case CardId.Chain: return "墨链牵连周围敌人的半径变大";
                 default: return "爆炸半径变大";
             }
         }
@@ -543,6 +546,7 @@ namespace InkLine
                 case CardId.Rebound: return "折返那一程的伤害提高";
                 case CardId.Explode: return "爆炸伤害提高";
                 case CardId.Mirror: return "折射镜影分身弹的伤害提高";
+                case CardId.Chain: return "同命墨链传导伤害的比例提高";
                 default: return "";
             }
         }

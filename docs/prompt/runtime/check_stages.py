@@ -102,7 +102,7 @@ bad_mask = [tag(r) for r in rows
 check(not bad_mask, "形状都是 1~3 行 × 6 列、最上一排有格子" + ("" if not bad_mask else ": " + ", ".join(bad_mask)))
 cell_range = {0: (2, 7), 1: (7, 9), 2: (9, 11), 3: (10, 12), 4: (11, 12), 5: (11, 13), 6: (12, 14), 7: (13, 15),
               8: (15, 18), 9: (16, 18), 10: (4, 4), 11: (5, 5), 12: (16, 18), 13: (16, 18), 14: (16, 18), 15: (16, 18),
-              16: (16, 18), 17: (16, 18), 18: (16, 18)}
+              16: (16, 18), 17: (16, 18), 18: (16, 18), 19: (16, 18), 20: (16, 18), 21: (16, 18)}
 row_cap = {0: 2, 1: 2, 2: 2, 3: 2}
 for ch in range(chapters):
     part = [r for r in rows if r["ch"] == ch]
@@ -151,7 +151,7 @@ check(not extra, "铲子章不发新字" + ("" if not extra else ": " + ", ".joi
 print("\n关底")
 order = ["BossDrum", "BossInkbag", "BossIron", "BossTwin", "BossWarden", "BossThunder", "BossMedic", "BossKing",
          "BossShade", "BossBell", "BossBell", "BossKing", "BossBell", "BossShade", "BossJudge", "BossAbyss",
-         "BossMirror", "BossStar", "BossCelestial"]
+         "BossMirror", "BossStar", "BossCelestial", "BossLeviathan", "BossLibrarian", "BossOrigin"]
 finales = [r for r in rows if r["slot"] == size - 1]
 check([r["main"] for r in finales] == order[:chapters],
       "章底按顺序是 " + " / ".join(o.replace("Boss", "") for o in order[:chapters]))
@@ -204,6 +204,9 @@ plan = {
     15: {"Imp"},
     16: {"RuneGuard"},
     17: {"StarStepper"},
+    19: {"TideWalker"},
+    20: {"ScrollKeeper"},
+    21: {"OriginGolem"},
 }
 first = {}
 for r in rows:

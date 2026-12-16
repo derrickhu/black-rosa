@@ -287,7 +287,7 @@ namespace InkLine
                 _juice.Base(c, r, out Vector2 baseShift, out Color baseTint);
                 _grid[i].color = terr == CellTerrain.Stele ? Color.Lerp(baseTint, InkTheme.Teal, 0.25f) : baseTint;
                 _grid[i].transform.position = home + (Vector3)baseShift;
-                PaintTerrain(i, terr, crystal ? w.CrystalHp[c, r] : 0, home + (Vector3)baseShift);
+                PaintTerrain(i, terr, crystal ? w.CrystalHp[c, r] : 0, w, c, r, home + (Vector3)baseShift);
                 _hints[i].enabled = false;
                 if (open && !crystal && w.Grid[c, r].HasValue)
                 {
@@ -515,6 +515,7 @@ namespace InkLine
             ArrowRainView.Sync(w.Rain);
             SyncFinale(w);
             SyncAct3(w);
+            SyncAct4(w);
         }
 
         public const float DartScale = 0.64f;
@@ -627,7 +628,7 @@ namespace InkLine
             stamp.transform.localScale = Vector3.one * fit;
         }
 
-        void PaintTerrain(int i, CellTerrain terr, int crystalHp, Vector3 pos)
+        void PaintTerrain(int i, CellTerrain terr, int crystalHp, BattleWorld w, int col, int row, Vector3 pos)
         {
             SpriteRenderer tr = _terrains[i];
             if (terr == CellTerrain.Crystal && crystalHp > 0)
@@ -645,6 +646,44 @@ namespace InkLine
                 tr.color = Color.Lerp(Color.white, InkTheme.GoldHi, low * 0.35f);
                 tr.transform.position = pos;
                 tr.transform.localScale = Vector3.one * (baseFit * pulse);
+                return;
+            }
+            if (terr == CellTerrain.Tide)
+            {
+                Sprite sp = InkSprites.Load("Ui/cell_tide");
+                if (sp == null) { tr.enabled = false; return; }
+                tr.sprite = sp;
+                tr.enabled = true;
+                tr.sortingOrder = 5;
+                float bodyW = Mathf.Max(0.01f, sp.bounds.size.x);
+                float baseFit = GameConstants.CellWidth * 1.04f / bodyW;
+                bool high = w != null && w.TideHigh;
+                float beat = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (high ? 5.2f : 2.6f) + i * 0.6f);
+                tr.color = high
+                    ? Color.Lerp(new Color(0.80f, 0.98f, 1f, 0.96f), Color.white, beat * 0.5f)
+                    : Color.Lerp(new Color(0.95f, 0.84f, 0.62f, 0.90f), new Color(1f, 0.92f, 0.72f, 0.95f), beat * 0.4f);
+                tr.transform.position = pos;
+                tr.transform.localScale = Vector3.one * (baseFit * (high ? 1f + 0.025f * beat : 1f));
+                return;
+            }
+            if (terr == CellTerrain.Furnace)
+            {
+                Sprite sp = InkSprites.Load("Ui/cell_furnace");
+                if (sp == null) { tr.enabled = false; return; }
+                tr.sprite = sp;
+                tr.enabled = true;
+                tr.sortingOrder = 5;
+                float bodyW = Mathf.Max(0.01f, sp.bounds.size.x);
+                float baseFit = GameConstants.CellWidth * 1.04f / bodyW;
+                int chg = w != null ? w.FurnaceCharge[col, row] : 0;
+                float frac = Mathf.Clamp01(chg / (float)(BattleWorld.FurnaceNeed - 1));
+                bool ready = chg >= BattleWorld.FurnaceNeed - 1;
+                float beat = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (ready ? 8.5f : 3.0f) + i * 0.5f);
+                tr.color = ready
+                    ? Color.Lerp(new Color(1f, 0.92f, 0.65f, 1f), Color.white, beat * 0.6f)
+                    : Color.Lerp(new Color(0.94f, 0.88f, 0.78f, 0.86f), new Color(1f, 0.96f, 0.84f, 0.98f), frac);
+                tr.transform.position = pos;
+                tr.transform.localScale = Vector3.one * (baseFit * (ready ? 1f + 0.035f * beat : 1f));
                 return;
             }
             if (terr == CellTerrain.Nexus)

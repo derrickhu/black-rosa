@@ -114,7 +114,7 @@ namespace InkLine
     public static class EnemyCatalog
     {
         // 给按 EnemyId 索引的数组用，加怪时跟着枚举一起长。
-        public const int IdCount = (int)EnemyId.BossCelestial + 1;
+        public const int IdCount = (int)EnemyId.BossOrigin + 1;
 
         public static string Name(EnemyId id)
         {
@@ -160,6 +160,12 @@ namespace InkLine
                 case EnemyId.BossMirror: return "玄镜仙官";
                 case EnemyId.BossStar: return "司命星君";
                 case EnemyId.BossCelestial: return "昊天墨圣";
+                case EnemyId.TideWalker: return "潮傀";
+                case EnemyId.ScrollKeeper: return "经灵";
+                case EnemyId.OriginGolem: return "太初墨偶";
+                case EnemyId.BossLeviathan: return "归墟龙君";
+                case EnemyId.BossLibrarian: return "万卷阁主";
+                case EnemyId.BossOrigin: return "太初书祖";
                 default: return "墨丁";
             }
         }
@@ -208,6 +214,12 @@ namespace InkLine
                 case EnemyId.BossMirror: return "昆仑章底。周期立起玄冰宝镜减免正面弹雨，同时在侧翼亮起破镜阵眼；滑炮或借「镜」折射击碎阵眼即破镜反噬仙官重创！";
                 case EnemyId.BossStar: return "星河章底。周期召落缓降坠星，限时射碎坠星可反噬星君并爆金币；放任坠星落进盘面则会短暂冰封一格。";
                 case EnemyId.BossCelestial: return "天阙终章首领。七成半与四成血量时开启昊天星劫阵并浮现三枚天劫星印，限时轰碎星印即可破劫反噬墨圣并触发全炮台狂暴连射！";
+                case EnemyId.TideWalker: return "行进间周期潜浪减伤提速；吃控制、击退、聚拢或涨潮轻推立刻破浪显形并易伤。";
+                case EnemyId.ScrollKeeper: return "周期以经卷契约替残血同伴分伤；用「封」断契，或用「链」反噬双倍传导。";
+                case EnemyId.OriginGolem: return "满血重篆态高甲免定身；半血褪甲转为狂草态，甲散易伤却疾驰冲线。";
+                case EnemyId.BossLeviathan: return "墨海章底。唤双潮汐龙珠立归墟潮甲，双珠全碎破甲并触发全盘强制涨潮。";
+                case EnemyId.BossLibrarian: return "藏经章底。召双护法古卷结共命阵，击碎反噬重创并白送 ★2 字飞入盘面。";
+                case EnemyId.BossOrigin: return "太初终章书祖。三阶万字归宗大阵，逐段击碎太初砚印引动全盘狂暴连射。";
                 default: return "一团墨。";
             }
         }
@@ -239,6 +251,12 @@ namespace InkLine
             if (d.Id == EnemyId.BossMirror) parts.Add("立玄冰宝镜（击碎侧翼阵眼反噬）");
             if (d.Id == EnemyId.BossStar) parts.Add("召坠星靶标（射碎反噬爆金）");
             if (d.Id == EnemyId.BossCelestial) parts.Add("昊天星劫阵（破三星印反噬狂暴）");
+            if (d.Id == EnemyId.TideWalker) parts.Add("潜浪减伤提速（控/推/聚/涨潮破浪易伤）");
+            if (d.Id == EnemyId.ScrollKeeper) parts.Add("经卷护契分伤（封断契 · 链反噬双倍）");
+            if (d.Id == EnemyId.OriginGolem) parts.Add("双相笔意（半血褪甲狂草冲线）");
+            if (d.Id == EnemyId.BossLeviathan) parts.Add("双潮汐龙珠（全碎破甲全盘涨潮）");
+            if (d.Id == EnemyId.BossLibrarian) parts.Add("护法古卷（击碎反噬白送 ★2 字）");
+            if (d.Id == EnemyId.BossOrigin) parts.Add("三阶万字归宗大阵（碎砚印狂暴连射）");
             return parts.Count == 0 ? "没有特别的本事" : string.Join(" · ", parts);
         }
 
@@ -421,6 +439,22 @@ namespace InkLine
                 case EnemyId.BossCelestial: // 十九章底 · 昊天墨圣：两段昊天星劫阵，碎三星印反噬并赐全炮狂暴
                     return new EnemyDef(id, 640f, 0.16f, 48, 12.2f, 0.78f,
                         boss: true, shield: true, armor: 1f, noKnock: true);
+                // 第四幕（二十～二十二章）：太初文境三新兵与三章节首领
+                case EnemyId.TideWalker:    // 二十章 · 潮傀：周期潜浪减伤提速，控/推/聚/涨潮破浪显形易伤
+                    return new EnemyDef(id, 18f, 0.42f, 7, 0.48f, 0.31f);
+                case EnemyId.ScrollKeeper:  // 二十一章 · 经灵：经卷护契替残血分摊 50% 伤害，链反噬双倍传导
+                    return new EnemyDef(id, 26f, 0.34f, 9, 0.54f, 0.34f, armor: 1f);
+                case EnemyId.OriginGolem:   // 二十二章 · 太初墨偶：重篆态高甲免定身，半血褪甲狂草冲线
+                    return new EnemyDef(id, 34f, 0.28f, 11, 0.62f, 0.39f, armor: 2f, stunImmune: true, colorPhase: true);
+                case EnemyId.BossLeviathan: // 二十章底 · 归墟龙君：双潮汐龙珠 + 归墟潮甲，双碎全盘涨潮
+                    return new EnemyDef(id, 740f, 0.16f, 52, 13.4f, 0.78f,
+                        boss: true, shield: true, noKnock: true);
+                case EnemyId.BossLibrarian: // 二十一章底 · 万卷阁主：护法古卷共命阵，击碎反噬并掉 ★2 主题字
+                    return new EnemyDef(id, 850f, 0.15f, 58, 14.6f, 0.76f,
+                        boss: true, armor: 1f, strafe: true);
+                case EnemyId.BossOrigin:    // 二十二章底 · 太初书祖：三阶万字归宗大阵（涨潮 / 炉璇齐射 / 狂暴连射）
+                    return new EnemyDef(id, 980f, 0.14f, 66, 16.0f, 0.82f,
+                        boss: true, shield: true, armor: 1f, noKnock: true, stunImmune: true, colorPhase: true);
 
                 default:
                     return new EnemyDef(EnemyId.Walker, 4.5f, 0.62f, 2, 0.18f, 0.26f);

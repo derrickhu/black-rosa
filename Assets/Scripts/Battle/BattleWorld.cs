@@ -97,6 +97,18 @@ namespace InkLine
         public float MirrorWard;
         public float CelestialArray;
         public int CelestialPhase;
+        // 第二十～二十二章（第四幕）：同命墨链、潮傀潜浪、经灵护契、太初墨偶双相、归墟/万卷/太初三阶。
+        public float ChainTime;
+        public float TideDist;
+        public float TideSubmerge;
+        public float TideBrokenVuln;
+        public int ScrollWardOwner;
+        public int ScrollWardTarget;
+        public float ScrollWardTime;
+        public bool GolemFrenzy;
+        public float Act4Ward;
+        public int Act4Phase;
+        public float Act4DustCd;
 
         public bool Held => HardTime > 0f && (Hard == StatusKind.Freeze || Hard == StatusKind.Stun);
         public bool Confused => HardTime > 0f && Hard == StatusKind.Confuse;
@@ -122,6 +134,8 @@ namespace InkLine
         public int ChargedMask;
         public int SplitMask;
         public int NexusMask;
+        public int TideMask;
+        public int FurnaceMask;
         public readonly ShotMods Mods = new ShotMods();
         public readonly HashSet<int> HitIds = new HashSet<int>();
     }
@@ -215,8 +229,8 @@ namespace InkLine
         public int Step;    // 连斩第几跳，0 是炮弹本体那一下
     }
 
-    // 这一下伤害是哪来的。域和连斩不再走斩杀，也不再触发新的域。
-    public enum HitSource { Direct, Cleave, Area, Arrow, Echo, Splash }
+    // 这一下伤害是哪来的。域和连斩不再走斩杀，也不再触发新的域。Chain 严禁二次递归。
+    public enum HitSource { Direct, Cleave, Area, Arrow, Echo, Splash, Chain }
 
     // 命中三层的投递单：底层永远是墨溅，Kind 是唯一那个元素层，
     // Event 是斩杀 / 晕 / 位移这类事件层，被压掉的元素退化成 Dots 个色点。
@@ -540,6 +554,7 @@ namespace InkLine
                 case StatusKind.Burn:
                 case StatusKind.Poison:
                 case StatusKind.Break:
+                case StatusKind.Chain:
                     s.Power *= 1f + f;
                     break;
                 case StatusKind.Confuse:
@@ -661,6 +676,7 @@ namespace InkLine
             BeginTerrainAndFrenzy();
             BeginFinale();
             BeginAct3();
+            BeginAct4();
             if (stage.Preset != null)
                 for (int i = 0; i < stage.Preset.Length; i++)
                 {
@@ -850,6 +866,7 @@ namespace InkLine
             TickFrenzy(dt);
             TickFinale(dt);
             TickAct3(dt);
+            TickAct4(dt);
             TickWaves(dt);
             TickEmitters(dt);
             TickBullets(dt);
@@ -1150,7 +1167,8 @@ namespace InkLine
 
         bool Splittable(EnemyId id)
         {
-            if (id == EnemyId.Drummer || id == EnemyId.Imp || id == EnemyId.RuneGuard || id == EnemyId.StarStepper) return false;
+            if (id == EnemyId.Drummer || id == EnemyId.Imp || id == EnemyId.RuneGuard || id == EnemyId.StarStepper
+                || id == EnemyId.TideWalker || id == EnemyId.ScrollKeeper || id == EnemyId.OriginGolem) return false;
             EnemyDef d = EnemyCatalog.Get(id, Stage.Hp);
             return !d.IsBoss && !d.HasShield && d.SplitCount == 0 && d.HealAura <= 0f && d.Armor <= 0f;
         }
@@ -1277,9 +1295,9 @@ namespace InkLine
                 ShieldAura = def.ShieldAura,
                 Bell = def.Bell,
                 Phantoms = def.Phantoms,
-                FinaleCd = id == EnemyId.BossJudge || id == EnemyId.BossMirror ? 3.2f
-                    : id == EnemyId.BossStar ? 3.4f
-                    : id == EnemyId.Drummer ? UnityEngine.Random.Range(1.5f, 3.0f) : 1.0f
+                FinaleCd = id == EnemyId.BossJudge || id == EnemyId.BossMirror || id == EnemyId.BossLeviathan ? 3.2f
+                    : id == EnemyId.BossStar || id == EnemyId.BossLibrarian ? 3.4f
+                    : id == EnemyId.Drummer || id == EnemyId.ScrollKeeper ? UnityEngine.Random.Range(1.5f, 3.0f) : 1.0f
             };
             e.AuraCd = def.Bell > 0f ? BellFirst : def.ShieldAura * UnityEngine.Random.Range(0.4f, 0.8f);
             if (e.IsBoss) BossSpawned = true;
@@ -1511,6 +1529,7 @@ namespace InkLine
                 int col = FieldLayout.ColumnAtX(b.Pos.x);
                 CheckCrystalPass(b, col, b.NextRow);
                 CheckNexusPass(b, col, b.NextRow);
+                CheckTideAndFurnacePass(b, col, b.NextRow);
                 if (b.NextRow < OpenRows)
                 {
                     if (b.Mother && (_charge != null) && (b.ChargedMask & (1 << col)) == 0)
@@ -1537,6 +1556,8 @@ namespace InkLine
             if (GmLook) GmPreviewMods(b, col);
             b.ChargedMask |= 1 << col;
             ShotMods m = b.Mods;
+            m.SourceCol = col;
+            int chargeStep = ColumnChargeStep(col);
             // 图鉴按「这列摆过」记。这一发蓄满没有，跟收录无关。
             if (_pierceStar[col] > 0) NoteGlyph(CardId.Pierce);
             if (_explodeStar[col] > 0) NoteGlyph(CardId.Explode);
@@ -1546,7 +1567,7 @@ namespace InkLine
             if (_word[col] != WordId.None) NoteWord(_word[col]);
 
             // 没蓄满就不算带上这个字：不换弹形，也不加它的伤、状态和招牌。
-            if (_pierceStar[col] > 0 && PullCharge(col, ChPierce, CardCatalog.Get(CardId.Pierce).ChargeNeed))
+            if (_pierceStar[col] > 0 && PullCharge(col, ChPierce, CardCatalog.Get(CardId.Pierce).ChargeNeed, chargeStep))
             {
                 GlyphDef g = GlyphTable.Get(CardId.Pierce);
                 m.Mark(CardId.Pierce, _pierceStar[col]);
@@ -1555,7 +1576,7 @@ namespace InkLine
                 if (m.FirstSeal(CardId.Pierce)) m.FinalMul *= 1f + SealFierce(CardId.Pierce);
                 TakeSplash(m, SealSplash((int)CardId.Pierce));
             }
-            if (_explodeStar[col] > 0 && PullCharge(col, ChExplode, CardCatalog.Get(CardId.Explode).ChargeNeed))
+            if (_explodeStar[col] > 0 && PullCharge(col, ChExplode, CardCatalog.Get(CardId.Explode).ChargeNeed, chargeStep))
             {
                 GlyphDef g = GlyphTable.Get(CardId.Explode);
                 m.Mark(CardId.Explode, _explodeStar[col]);
@@ -1563,7 +1584,7 @@ namespace InkLine
                 m.ExplodeShare = Mathf.Min(1f, g.Decay.At(_explodeStar[col]) + SealKeep(CardId.Explode))
                                  * (1f + SealFierce(CardId.Explode));
             }
-            if (_heavyStar[col] > 0 && PullCharge(col, ChHeavy, CardCatalog.ChargeNeed(CardId.Heavy, _heavyStar[col])))
+            if (_heavyStar[col] > 0 && PullCharge(col, ChHeavy, CardCatalog.ChargeNeed(CardId.Heavy, _heavyStar[col]), chargeStep))
             {
                 // 只放大视觉，碰撞半径不动 —— 之前连 Radius 一起乘，炮弹会撑满格。
                 m.Mark(CardId.Heavy, _heavyStar[col]);
@@ -1576,7 +1597,7 @@ namespace InkLine
                     m.Mark(CardId.Break, Mathf.Max(1, ColumnBestStar(col, CardId.Break)));
                 }
             }
-            if (_stunStar[col] > 0 && PullCharge(col, ChStun, CardCatalog.Get(CardId.Stun).ChargeNeed))
+            if (_stunStar[col] > 0 && PullCharge(col, ChStun, CardCatalog.Get(CardId.Stun).ChargeNeed, chargeStep))
             {
                 m.Mark(CardId.Stun, _stunStar[col]);
                 m.AddStatus(SealStatus(CardId.Stun, new StatusHit
@@ -1586,7 +1607,7 @@ namespace InkLine
                 }));
                 TakeSplash(m, SealSplash((int)CardId.Stun));
             }
-            if (_shadowStar[col] > 0 && PullCharge(col, ChShadow, CardCatalog.Get(CardId.Shadow).ChargeNeed))
+            if (_shadowStar[col] > 0 && PullCharge(col, ChShadow, CardCatalog.Get(CardId.Shadow).ChargeNeed, chargeStep))
             {
                 GlyphDef g = GlyphTable.Get(CardId.Shadow);
                 m.Mark(CardId.Shadow, _shadowStar[col]);
@@ -1595,23 +1616,34 @@ namespace InkLine
             int wordNeed = _word[col] == WordId.ArrowRain
                 ? CardCatalog.WordChargeNeed(_word[col], _wordGate[col])
                 : CardCatalog.WordChargeNeed(_word[col]);
-            if (_word[col] != WordId.None && PullCharge(col, ChWord, wordNeed))
+            if (_word[col] != WordId.None && PullCharge(col, ChWord, wordNeed, chargeStep))
             {
                 WordId id = _word[col];
                 WordDef w = GlyphTable.Word(id);
                 int ws = Mathf.Max(1, _wordStar[col]);
                 m.Word = id;
                 m.WordLook = id;
-                // 「斩」不走 ApplyMod。只有连斩这一发真正打出来，才算带着它，雷决才会亮。
-                if (id == WordId.Cleave) m.Mark(CardId.Slash, Mathf.Max(1, ws));
+                // 「斩」不走 ApplyMod。只有连斩这一发真正打出来，才算带着它，雷决/连环绝斩才会亮。
+                if (id == WordId.Cleave)
+                {
+                    m.Mark(CardId.Link, Mathf.Max(1, ws));
+                    m.Mark(CardId.Slash, Mathf.Max(1, ws));
+                }
                 float f = SealFierce(id);
                 TakeSplash(m, SealSplash(SealCatalog.KeyOf(id)));
                 switch (id)
                 {
                     case WordId.InstantKill:
+                        m.Mark(CardId.Sec, ws);
+                        m.Mark(CardId.Kill, ws);
                         m.InstantKill = true;
                         m.ExecuteHp = Mathf.Max(m.ExecuteHp, Mathf.Min(0.95f, w.ExecuteHp.At(ws) * (1f + f)));
                         m.ExecuteBoss = Mathf.Max(m.ExecuteBoss, Mathf.Min(0.25f, w.ExecuteBoss.At(ws) * (1f + f)));
+                        if (ColumnHas(col, CardId.Mirror))
+                        {
+                            m.MirrorExecute = true;
+                            m.Mark(CardId.Mirror, Mathf.Max(1, ColumnBestStar(col, CardId.Mirror)));
+                        }
                         break;
                     case WordId.ArrowRain:
                         // 万、箭平时不写进炮弹。穿也在这一发上时，体槽才能换成穿云箭。
@@ -1626,11 +1658,21 @@ namespace InkLine
                     case WordId.Cleave:
                         m.CleaveLeft = Mathf.Max(m.CleaveLeft, w.Count.IntAt(ws));
                         m.CleaveDecay = Mathf.Min(1f, w.Decay.At(ws) + SealKeep(id)) * (1f + f);
+                        if (ColumnHas(col, CardId.Chain))
+                        {
+                            m.ChainCleave = true;
+                            m.Mark(CardId.Chain, Mathf.Max(1, ColumnBestStar(col, CardId.Chain)));
+                        }
                         break;
                     case WordId.Crush:
                         m.Mark(CardId.Qian, ws);
                         m.Mark(CardId.Jun, ws);
                         m.Crush = Mathf.Max(m.Crush, w.Damage.At(ws) * (1f + f));
+                        if (ColumnHas(col, CardId.Gather))
+                        {
+                            m.SeaCrush = true;
+                            m.Mark(CardId.Gather, Mathf.Max(1, ColumnBestStar(col, CardId.Gather)));
+                        }
                         break;
                     case WordId.Sweep:
                         m.Mark(CardId.Heng, ws);
@@ -1662,11 +1704,11 @@ namespace InkLine
 
         // 过 N 发：这一发先占一格，满 N 格当发就生效并清零。
         // 原先是满了再等下一发才放，格子会满着空等，和「进度满了就放」对不上。
-        bool PullCharge(int col, int kind, int need)
+        bool PullCharge(int col, int kind, int need, int step = 1)
         {
             if (PreviewFill) return true;
             if (need <= 0) return true;
-            int n = _charge[col, kind] + 1;
+            int n = _charge[col, kind] + Mathf.Max(1, step);
             if (n < need)
             {
                 _charge[col, kind] = n;
@@ -2025,6 +2067,14 @@ namespace InkLine
             m.ScalePowers(share, fullBurn ? StatusKind.Burn : StatusKind.None);
             m.GhostShare = 0f;
             m.GhostFire = fullBurn;
+            bool wealthShadow = (src.Mods.Has(CardId.Wealth) || ColumnHas(col, CardId.Wealth))
+                && (src.Mods.Has(CardId.Shadow) || ColumnHas(col, CardId.Shadow));
+            if (wealthShadow)
+            {
+                m.WealthShadow = true;
+                m.Mark(CardId.Wealth, Mathf.Max(1, ColumnBestStar(col, CardId.Wealth)));
+                m.Mark(CardId.Shadow, Mathf.Max(1, _shadowStar[col]));
+            }
             dummy.Vel = dummy.Vel.sqrMagnitude > 0.01f ? dummy.Vel : Vector2.up * GameConstants.BulletSpeed;
             // 加速字改的是 dummy 的速度，补弹要用那一档。
             PendingGhostSpeed = dummy.Vel;
@@ -2143,13 +2193,17 @@ namespace InkLine
                 Vector2 dir = b.Vel.sqrMagnitude > 0.01f ? b.Vel.normalized : Vector2.up;
                 _cleaveFrom = b.Pos - dir * 1.1f;
                 _cleaveStep = 0;
+                _cleaveWeb.Clear();
                 ResolveHit(e, b.Mods, b, HitSource.Direct);
                 SkinEcho(e, b);
+                TryWealthShadowHit(b, e);
                 if (b.Mods.MirrorShare > 0f) SpawnMirrorRefract(b, e);
                 if (b.Mods.StarMeteor) StrikeStarMeteor(b, e);
+                if (b.Mods.SeaCrush && b.Mods.Crush > 0f) StrikeSeaCrush(b, e);
                 if (b.Mods.HeavenMul > 0f) StrikeHeavenPunish(b, e);
                 if (b.Mods.SweepCols > 0) StrikeSweep(b, e);
                 if (b.Mods.Splash > 0f) Splash(b, e);
+                if (b.Mods.ChainCleave) OnChainCleaveStep(b, e, b.Mods.CleaveLeft <= 0);
                 while (b.Mods.CleaveLeft > 0) Cleave(b);
                 if (b.Mods.GatherR > 0f) Gather(b, e);
                 if (b.Mods.ExplodeR > 0f) Explode(b.Pos, b.Mods, b);
@@ -2167,6 +2221,7 @@ namespace InkLine
             }
             if (!b.Dead && HitJudgeSeals(b)) b.Dead = true;
             if (!b.Dead && HitAct3Targets(b)) b.Dead = true;
+            if (!b.Dead && HitAct4Targets(b)) b.Dead = true;
             if (!b.Dead && HitChests(b)) b.Dead = true;
         }
 
@@ -2271,11 +2326,14 @@ namespace InkLine
             if (best == null)
             {
                 b.Mods.CleaveLeft = 0;
+                if (b.Mods.ChainCleave && _cleaveWeb.Count > 0)
+                    OnChainCleaveStep(b, _cleaveWeb[_cleaveWeb.Count - 1], true);
                 return;
             }
             b.Mods.CleaveLeft--;
             b.HitIds.Add(best.Id);
             ResolveHit(best, b.Mods, b, HitSource.Cleave);
+            if (b.Mods.ChainCleave) OnChainCleaveStep(b, best, b.Mods.CleaveLeft <= 0);
             ShowFloat(best.Pos + Vector2.up * 0.1f, "斩", InkTheme.Ink, 0.88f);
         }
 
@@ -2305,6 +2363,7 @@ namespace InkLine
             if (m.BlazeGround) LightField(pos, r, m.StatusPower(StatusKind.Burn) * 0.5f, m.BurnLook);
             BlastChests(pos, r, m, src);
             DamageAct3TargetsInArea(pos, r, 1, src);
+            DamageAct4TargetsInArea(pos, r, 1, src);
         }
 
         // 十步结算。所有伤害、状态、位移都从这里过，叠加规则只有这一份。
@@ -2373,12 +2432,13 @@ namespace InkLine
                 // 4.2 局外成长的终乘。排在盘面加算之后，炮台伤害线才真的在放大整发伤害。
                 dmg *= m.FinalMul * StudyMul(m);
             }
-            // 4.3 暴击词条，同样乘整发
-            bool crit = _critChance > 0f && UnityEngine.Random.value < _critChance;
+            // 4.3 暴击词条（太初书祖终阶破星印赐必暴期间 100% 暴击）
+            bool crit = OriginCritTime > 0f || (_critChance > 0f && UnityEngine.Random.value < _critChance);
             if (crit) dmg *= ForgeCatalog.CritMul;
-            // 4.35 魔尊半血渊墨护壁：成词 / 秘卷 / 三字诀一击破防并叠 1.5 倍易伤硬直，普通散弹减半。
+            // 4.35 魔尊半血渊墨护壁、第三幕与第四幕新兵/首领减伤结算
             dmg *= ResolveAbyssVortex(e, m, from);
             dmg *= ResolveAct3Defense(e, m, from);
+            dmg *= ResolveAct4Defense(e, m, from);
             // 4.4 破：易伤放大整发，排在甲前面，甲照样按固定值削。
             if (e.VulnTime > 0f) dmg *= 1f + e.Vuln;
             // 4.41 烈度印章：冻 / 晕期间、被推拉之后的那一小段，额外受伤。
@@ -2456,6 +2516,7 @@ namespace InkLine
             float prevHp = e.Hp;
             e.Hp -= dmg;
             NoteDarumaHit(e, prevHp);
+            ApplyScrollKeeperShare(e, dmg, from);
             e.HitFlash = heavy || execute ? 0.2f : 0.16f;
 
             // 7 状族、8 位族。回响只补伤害，不把灼烧和击退再铺一圈。
@@ -2464,6 +2525,9 @@ namespace InkLine
                 ApplyStatusSet(e, m);
                 ApplyPush(e, m);
             }
+            PropagateChainDamage(e, Mathf.Min(dmg, Mathf.Max(0f, prevHp)), from, m);
+            if (execute && m.MirrorExecute && (e.IsBoss || e.Hp <= 0f))
+                OnMirrorExecuteScore(m, e);
 
             if (from == HitSource.Arrow)
             {
@@ -2551,7 +2615,7 @@ namespace InkLine
                 StatusHit s = list[i];
                 ApplyStatus(e, s, m);
                 if (m.Conduct && s.Kind == StatusKind.Stun) ConductRing(e.Pos, Mathf.Max(s.Radius, 0.9f));
-                if (s.Radius > 0f) SpreadStatus(e, s, m);
+                if (s.Radius > 0f && s.Kind != StatusKind.Chain) SpreadStatus(e, s, m);
             }
         }
 
@@ -2625,6 +2689,10 @@ namespace InkLine
                 case StatusKind.Slow:
                     e.Slow = Mathf.Min(e.Slow, s.Power);
                     e.SlowTime = Mathf.Max(e.SlowTime, time);
+                    BreakTideSubmerge(e);
+                    break;
+                case StatusKind.Chain:
+                    ApplyChainStatus(e, s, m);
                     break;
                 case StatusKind.Seal:
                 {
@@ -2649,6 +2717,7 @@ namespace InkLine
                     if (e.VulnTime <= 0f) ShowFloat(e.Pos + Vector2.left * 0.14f, "破", InkTheme.Break, 0.95f);
                     e.Vuln = e.VulnTime > 0f ? Mathf.Max(e.Vuln, s.Power) : s.Power;
                     e.VulnTime = Mathf.Max(e.VulnTime, time);
+                    if (m.ChainBreak || e.ChainTime > 0f) PropagateChainBreak(e, e.Vuln, e.VulnTime);
                     break;
             }
         }
@@ -2657,6 +2726,7 @@ namespace InkLine
         void ApplyHard(EnemyActor e, StatusKind kind, float time, float power, float amp = 0f)
         {
             if (time <= 0f) return;
+            BreakTideSubmerge(e);
             // 头目不吃惑，按比例掉输出代替
             if (kind == StatusKind.Confuse && e.IsBoss)
             {
@@ -2718,6 +2788,7 @@ namespace InkLine
             Vector2 was = e.Pos;
             if (m.PushColumn > 0f)
             {
+                BreakTideSubmerge(e);
                 // 定海针还要钉住，上推减半，避免又推又钉互相抵消。
                 float push = m.Pin ? m.PushColumn * 0.5f : m.PushColumn;
                 float top = GameConstants.SpawnY - 0.35f;
@@ -2789,7 +2860,7 @@ namespace InkLine
         {
             CardId.Explode, CardId.Heavy, CardId.Thunder, CardId.Stun, CardId.Fire,
             CardId.Ice, CardId.Water, CardId.Poison, CardId.Earth, CardId.Wind,
-            CardId.Gold, CardId.Wood, CardId.Confuse, CardId.Break, CardId.Gather
+            CardId.Gold, CardId.Wood, CardId.Confuse, CardId.Break, CardId.Gather, CardId.Chain
         };
 
         static FxBurst BuildBurst(Vector2 pos, ShotMods m, bool execute)
@@ -2917,6 +2988,7 @@ namespace InkLine
             e.SlowTime = 0f;
             e.BurnTime = 0f;
             e.PoisonTime = 0f;
+            ClearScrollPact(e);
             if (e.IsBoss) AudioBus.Boss();
             else AudioBus.Kill();
             Deaths.Add(new DeathFx { Pos = e.Pos, Type = e.Type, Radius = e.Radius, Boss = e.IsBoss });
@@ -3209,6 +3281,7 @@ namespace InkLine
                 TickAct2(e, dt);
                 TickFinaleEnemy(e, dt);
                 TickAct3Enemy(e, dt);
+                TickAct4Enemy(e, dt);
                 float vuln = e.VulnTime > 0f ? 1f + e.Vuln : 1f;
                 if (e.BurnTime > 0f)
                 {
@@ -3216,6 +3289,7 @@ namespace InkLine
                     float burn = e.BurnDps * vuln * dt;
                     e.Hp -= burn;
                     e.BurnShown += burn;
+                    PropagateDotChain(e, burn);
                     if (e.Hp <= 0f) { FlushDot(e); Kill(e, null); continue; }
                     if (e.BurnTime <= 0f) e.BurnLook = BurnLooks.Plain;
                 }
@@ -3225,6 +3299,7 @@ namespace InkLine
                     float tick = e.PoisonDps * e.PoisonStacks * vuln * dt;
                     e.Hp -= tick;
                     e.PoisonShown += tick;
+                    PropagateDotChain(e, tick);
                     // 蚀生：毒造成的伤害全额进吸血池
                     if (e.PoisonLeech > 0f)
                     {
@@ -3292,6 +3367,9 @@ namespace InkLine
                 float speed = e.Speed * effSlow;
                 if (HaltAura > 0f && (e.IsBoss || e.StunImmune)) speed *= 0.48f;
                 if (e.DrumBoost > 0f) speed *= 1.28f;
+                if (e.Type == EnemyId.TideWalker && e.TideSubmerge > 0f) speed *= 1.20f;
+                if (e.Type == EnemyId.OriginGolem && e.GolemFrenzy) speed *= 1.45f;
+                if (!e.IsBoss && AnyLeviathanWardActive()) speed *= 1.15f;
                 // 狂化：半血后提速。这几只同时开了 ColorPhase，所以染红那个
                 // 反馈现在就是「它加速了」的信号，不再只是装饰。
                 if (e.SkillSeal <= 0f && e.RageSpeed > 1f && e.Hp <= e.MaxHp * 0.5f) speed *= e.RageSpeed;
@@ -3300,7 +3378,19 @@ namespace InkLine
                     int col = FieldLayout.ColumnAtX(e.Pos.x);
                     if (!ColumnHasMod(col)) speed *= 1.28f;
                 }
-                e.Pos.y -= speed * dt;
+                float stepY = speed * dt;
+                e.Pos.y -= stepY;
+                if (e.Type == EnemyId.TideWalker && e.TideSubmerge <= 0f && e.TideBrokenVuln <= 0f && e.SkillSeal <= 0f)
+                {
+                    e.TideDist += stepY;
+                    if (e.TideDist >= 2.2f)
+                    {
+                        e.TideDist = 0f;
+                        e.TideSubmerge = 2.5f;
+                        Bursts.Add(new FxBurst { Pos = e.Pos, Kind = HitFx.Water, Tint = InkTheme.TideHi, Scale = 0.85f });
+                        ShowFloat(e.Pos + Vector2.up * 0.26f, "潜浪", InkTheme.TideHi, 0.90f);
+                    }
+                }
                 if (e.Strafe)
                 {
                     e.Pos.x += e.StrafeDir * 0.55f * dt;

@@ -83,7 +83,7 @@ namespace InkLine
                         }
                     }
                 }
-                for (int i = 0; i <= (int)EnemyId.BossCelestial; i++)
+                for (int i = 0; i <= (int)EnemyId.BossOrigin; i++)
                 {
                     if ((EnemyId)i == EnemyId.Daruma) continue;
                     if (added.Add(i)) list.Add(new CodexEntry(CodexKind.Enemy, i));
@@ -327,6 +327,7 @@ namespace InkLine
                 case CardId.Wealth: return "给炮弹添一笔加算伤害；击倒敌人时有几率迸出一枚弹跳金元宝，当场赏 2 金币并把身边的怪震晕。";
                 case CardId.Guard: return "给炮弹带轻击退，更在本列防线底边立起金盾。敌人漏到底线时消耗一层金盾将其猛弹回中场并震晕。";
                 case CardId.Mirror: return "炮弹过格镀上昆仑镜光。首次命中敌人时，向斜前方折射弹出一枚继承本列常驻词条的镜影分身弹，专克侧翼阵眼与双路敌群。";
+                case CardId.Chain: return "命中牵出朱金墨链连成同命网，单伤与成词按比例传导。";
                 default: return CardCatalog.Get(id).Desc;
             }
         }
@@ -388,6 +389,8 @@ namespace InkLine
                     return $"每波立 {g.Count.IntAt(s)} 层底线金盾，弹回漏怪 2.2 格" + (s >= 3 ? "；弹回时震晕周围敌人" : "");
                 case CardId.Mirror:
                     return $"首次命中斜折射 1 枚镜影弹，继承本发 {P(g.Power.At(s))} 伤害与常驻词条";
+                case CardId.Chain:
+                    return $"连 {g.Count.IntAt(s)} 敌 · {F(g.Time.At(s))} 秒 · 传导 {P(g.Power.At(s))} 伤";
                 default:
                     return "";
             }

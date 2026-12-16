@@ -407,18 +407,14 @@ namespace InkLine
 
         public static Sprite TrioFrame(int trio)
         {
-            ShotFx form = trio == 0 ? ShotFx.FormFireWheel
-                : trio == 1 ? ShotFx.FormCloudArrow
-                : ShotFx.FormNeedle;
+            ShotFx form = ShotLook.TrioForm(trio);
             string key = GlowShot.FormKey(form);
             return key != null ? GlowShot.Poster(key) : null;
         }
 
         public static Sprite[] TrioFrames(int trio)
         {
-            ShotFx form = trio == 0 ? ShotFx.FormFireWheel
-                : trio == 1 ? ShotFx.FormCloudArrow
-                : ShotFx.FormNeedle;
+            ShotFx form = ShotLook.TrioForm(trio);
             string key = GlowShot.FormKey(form);
             if (key == null) return null;
             int n = InkVfx.CountFrames(key + "_shot");

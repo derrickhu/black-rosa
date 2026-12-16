@@ -63,13 +63,23 @@ namespace InkLine
                 if (Grid[col, r] == CardId.Guard)
                     bestGuard = Mathf.Max(bestGuard, EffectiveStar(col, r));
             }
+            int extraGuard = ColumnHas(col, CardId.Rebound) ? 1 : 0;
             GuardStars[col] = bestGuard;
             if (bestGuard > prevGuard)
             {
-                int prevCap = prevGuard > 0 ? GlyphTable.Get(CardId.Guard).Count.IntAt(prevGuard) : 0;
-                int newCap = GlyphTable.Get(CardId.Guard).Count.IntAt(bestGuard);
+                int prevCap = prevGuard > 0 ? GlyphTable.Get(CardId.Guard).Count.IntAt(prevGuard) + extraGuard : 0;
+                int newCap = GlyphTable.Get(CardId.Guard).Count.IntAt(bestGuard) + extraGuard;
                 GuardCharges[col] = Mathf.Min(newCap, GuardCharges[col] + Mathf.Max(1, newCap - prevCap));
                 GuardFlash[col] = 0.45f;
+            }
+            else if (bestGuard > 0 && extraGuard > 0)
+            {
+                int newCap = GlyphTable.Get(CardId.Guard).Count.IntAt(bestGuard) + extraGuard;
+                if (GuardCharges[col] < newCap)
+                {
+                    GuardCharges[col] = Mathf.Min(newCap, GuardCharges[col] + 1);
+                    GuardFlash[col] = 0.35f;
+                }
             }
             else if (bestGuard == 0)
             {
@@ -82,7 +92,7 @@ namespace InkLine
             for (int c = 0; c < GameConstants.Columns; c++)
             {
                 if (GuardStars[c] <= 0) continue;
-                int cap = GlyphTable.Get(CardId.Guard).Count.IntAt(GuardStars[c]);
+                int cap = GlyphTable.Get(CardId.Guard).Count.IntAt(GuardStars[c]) + (ColumnHas(c, CardId.Rebound) ? 1 : 0);
                 if (GuardCharges[c] < cap)
                 {
                     GuardCharges[c] = cap;
@@ -384,6 +394,7 @@ namespace InkLine
                 }
             }
             DamageAct3TargetsInArea(hit.Pos, Mathf.Max(halfW, bandY + 0.4f), 2, b);
+            DamageAct4TargetsInArea(hit.Pos, Mathf.Max(halfW, bandY + 0.4f), 2, b);
         }
 
         // 万剑归宗：折返时索敌场上当前血量最高的目标。
@@ -474,6 +485,7 @@ namespace InkLine
             ShowFloat(fxPos + Vector2.up * 0.35f, $"金盾御敌！（余{GuardCharges[useCol]}）", InkTheme.GoldHi, 1.15f);
             AudioBus.BellShield();
             AddShake(0.22f);
+            FireGuardReboundShot(useCol, fxPos);
 
             if (GuardStars[useCol] >= 3)
             {

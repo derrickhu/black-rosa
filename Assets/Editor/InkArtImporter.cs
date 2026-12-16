@@ -28,7 +28,21 @@ public sealed class InkArtImporter : AssetPostprocessor
                                || path.EndsWith("/heaven_sword.png")
                                || path.EndsWith("/mirror_eye.png")
                                || path.EndsWith("/star_orb.png")
-                               || path.EndsWith("/shockmirror_shot.png"));
+                               || path.EndsWith("/shockmirror_shot.png")
+                               || path.EndsWith("/chain_shot.png")
+                               || path.EndsWith("/chain_bit0.png")
+                               || path.EndsWith("/chain_shards.png")
+                               || path.EndsWith("/chain_burst.png")
+                               || path.EndsWith("/watermirror_shot.png")
+                               || path.EndsWith("/wealthshadow_shot.png")
+                               || path.EndsWith("/guardrebound_shot.png")
+                               || path.EndsWith("/chainbreak_shot.png")
+                               || path.EndsWith("/seacrush_shot.png")
+                               || path.EndsWith("/chaincleave_shot.png")
+                               || path.EndsWith("/mirrorexecute_shot.png")
+                               || path.EndsWith("/tide_pearl.png")
+                               || path.EndsWith("/scroll_tome.png")
+                               || path.EndsWith("/origin_seal.png"));
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;

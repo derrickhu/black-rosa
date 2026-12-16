@@ -58,6 +58,13 @@ namespace InkLine
         public static readonly Color ShadowHi = Hex("C5D0E0");
         public static readonly Color GlyphSeal = Hex("4A3B78");
         public static readonly Color SealHi = Hex("C4B4F0");
+        // 链：朱金同命；潮汐格：深靛青波；篆炉格：暖鎏金焰
+        public static readonly Color Chain = Hex("D93242");
+        public static readonly Color ChainHi = Hex("FFD054");
+        public static readonly Color Tide = Hex("2B88B8");
+        public static readonly Color TideHi = Hex("72EEF2");
+        public static readonly Color Furnace = Hex("E08B28");
+        public static readonly Color FurnaceHi = Hex("FFE078");
         // ---- 界面层调色板（休闲卡片风）----
         // 只给 UiKit / 各屏用。上面那批墨色还在给战场表现和字牌用，别混。
         public static readonly Color Outline = Hex("3A2A20");     // 统一深描边
@@ -117,6 +124,7 @@ namespace InkLine
                 case CardId.Wealth: return CoinFace;
                 case CardId.Guard: return Gold;
                 case CardId.Mirror: return Ice;
+                case CardId.Chain: return Chain;
                 case CardId.Qian:
                 case CardId.Jun:
                 case CardId.Heng:

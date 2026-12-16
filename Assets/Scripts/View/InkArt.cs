@@ -568,6 +568,7 @@ namespace InkLine
                 case CardId.Mirror:
                 case CardId.Tian:
                 case CardId.Fa:
+                case CardId.Chain:
                     DrawShaped(px, n, CardCatalog.Get(id).Shape, InkTheme.Accent(id));
                     return;
                 default:

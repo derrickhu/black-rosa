@@ -17,7 +17,7 @@ namespace InkLine
     // 硬控（冻 / 晕 / 惑）同时只生效一个，优先级见 GlyphTable.HardRank。
     // 破（易伤）是软状态：同名取强，不占硬控位。
     // 封不是硬控，不跟冻 / 晕 / 惑抢位置。它只让对方的技能停一会儿。
-    public enum StatusKind { None, Burn, Poison, Slow, Freeze, Stun, Confuse, Break, Seal }
+    public enum StatusKind { None, Burn, Poison, Slow, Freeze, Stun, Confuse, Break, Seal, Chain }
 
     // 位族的位移轴：同轴取最大，异轴都执行。Center 是聚：把身边的往命中点拉。
     public enum MoveAxis { None, Column, Lateral, Center }
@@ -53,7 +53,10 @@ namespace InkLine
         // 第十五、十六章：横扫与两套新三字诀。
         FormSweep, FormBladeStorm, FormHeavySweep,
         // 第十七～十九章：惊鸿镜、天罚、破军星陨、九霄神雷。
-        FormShockMirror, FormHeavenPunish, FormStarMeteor, FormNineThunder
+        FormShockMirror, FormHeavenPunish, FormStarMeteor, FormNineThunder,
+        // 第二十～二十二章（第四幕）：链环与四新秘卷、三新三字诀专属炮弹形态。
+        HaloChain, FormWaterMirror, FormWealthShadow, FormGuardRebound, FormChainBreak,
+        FormSeaCrush, FormChainCleave, FormMirrorExecute
     }
 
     // 三档数值。星只放大数字，★3 才允许加新动词。
@@ -363,7 +366,17 @@ namespace InkLine
                 Trail = ShotFx.TrailRebound, Hit = HitFx.Ice
             },
             new GlyphDef { Id = CardId.Tian, Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder },
-            new GlyphDef { Id = CardId.Fa, Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder }
+            new GlyphDef { Id = CardId.Fa, Form = ShotFx.FormHeavenPunish, Hit = HitFx.Thunder },
+            // ---- 第二十一章唯一新单字：链（同命墨链传导，★1~★4 灵砚极意） ----
+            new GlyphDef
+            {
+                Id = CardId.Chain, Family = GlyphFamily.Status, Status = StatusKind.Chain,
+                Power = new Tri(0.24f, 0.32f, 0.40f, 0.48f),
+                Time = new Tri(3.5f, 4.5f, 5.5f, 6.5f),
+                Radius = new Tri(1.45f, 1.70f, 1.95f, 2.15f),
+                Count = new Tri(1f, 2f, 3f, 4f),
+                Halo = ShotFx.HaloChain, Hit = HitFx.Heavy
+            }
         };
 
         static readonly WordDef[] Words =

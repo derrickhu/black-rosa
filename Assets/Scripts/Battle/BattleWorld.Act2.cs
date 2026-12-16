@@ -88,6 +88,7 @@ namespace InkLine
                 if (m.Whirl) target.x = Mathf.Lerp(target.x, c.x, 0.85f);
                 target.y = Mathf.Clamp(target.y, GameConstants.LeakY + 0.4f, GameConstants.SpawnY - 0.35f);
                 e.PullLeft = target - e.Pos;
+                BreakTideSubmerge(e);
                 if (m.GatherHold > 0f) e.HoldTime = Mathf.Max(e.HoldTime, m.GatherHold);
                 if (m.Pin) PinDown(e);
                 MarkHurt(e, m.MarkGather);

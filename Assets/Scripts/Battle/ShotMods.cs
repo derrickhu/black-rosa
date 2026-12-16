@@ -103,6 +103,15 @@ namespace InkLine
         public float HeavenMissing;    // 天罚：按目标已损生命追加比例
         public float HeavenBossCap;    // 天罚：对首领最大生命追加上限
         public bool NineThunder;       // 九霄神雷：天罚落点残留紫电雷池
+        // 第二十～二十二章（第四幕）：四新秘卷、三新三字诀与镜花诛心来源列
+        public bool WaterMirror;       // 水镜（水+镜）：折射爆水纹并额外折射 1 枚水镜分弹
+        public bool WealthShadow;      // 招财影（财+影）：影弹命中/击杀必掉小元宝并 50% 爆金震晕
+        public bool GuardRebound;      // 金壁回澜（护+返）：金盾弹回时沿本列回射满额折返弹且金盾次数 +1
+        public bool ChainBreak;        // 锁心破（链+破）：同链同步满额破防 + 传导比例 +10%
+        public bool SeaCrush;          // 镇海千钧（千+钧+聚）：千钧前聚拢并整团削血震退
+        public bool ChainCleave;       // 连环绝斩（连+斩+链）：连斩成链网，末跳斩杀整链残血杂兵
+        public bool MirrorExecute;     // 镜花诛心（秒+杀+镜）：两枚镜影弹继承斩杀线，斩杀本列蓄力 +1
+        public int SourceCol = -1;     // 母弹/折返弹发射列（供镜花诛心斩杀加速本列蓄力用）
 
         // 印章
         public float Splash;           // 广域：没有半径的字命中时溅到身边，半径（格）
@@ -303,6 +312,14 @@ namespace InkLine
             HeavenMissing = src.HeavenMissing;
             HeavenBossCap = src.HeavenBossCap;
             NineThunder = src.NineThunder;
+            WaterMirror = src.WaterMirror;
+            WealthShadow = src.WealthShadow;
+            GuardRebound = src.GuardRebound;
+            ChainBreak = src.ChainBreak;
+            SeaCrush = src.SeaCrush;
+            ChainCleave = src.ChainCleave;
+            MirrorExecute = src.MirrorExecute;
+            SourceCol = src.SourceCol;
             Splash = src.Splash;
             MarkPush = src.MarkPush;
             MarkWind = src.MarkWind;

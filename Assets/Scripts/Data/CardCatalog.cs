@@ -44,11 +44,12 @@ namespace InkLine
             new CardDef(CardId.Guard, "护", "底线立金盾弹回漏怪", InkShape.Square),
             new CardDef(CardId.Mirror, "镜", "命中斜向折射镜影弹", InkShape.Diamond),
             new CardDef(CardId.Tian, "天", "和「罚」同列才醒", InkShape.Bar, CardWake.WordPart, WordId.HeavenPunish, 4),
-            new CardDef(CardId.Fa, "罚", "和「天」同列才醒", InkShape.Star, CardWake.WordPart, WordId.HeavenPunish, 4)
+            new CardDef(CardId.Fa, "罚", "和「天」同列才醒", InkShape.Star, CardWake.WordPart, WordId.HeavenPunish, 4),
+            new CardDef(CardId.Chain, "链", "命中牵墨链，连住身旁敌人一起挨打", InkShape.Ring)
         };
 
         // 给按 CardId 索引的数组用，加字时跟着枚举一起长。
-        public const int IdCount = (int)CardId.Fa + 1;
+        public const int IdCount = (int)CardId.Chain + 1;
 
         public static CardDef Get(CardId id)
         {

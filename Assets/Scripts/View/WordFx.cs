@@ -19,9 +19,10 @@ namespace InkLine
         int _bid = -1;
 
         public static bool Owns(ShotMods m) =>
-            m.Word == WordId.InstantKill || m.Word == WordId.Cleave
-            || m.Word == WordId.Knockback || m.Word == WordId.Sweep
-            || m.Word == WordId.HeavenPunish;
+            !m.ChainCleave && !m.MirrorExecute
+            && (m.Word == WordId.InstantKill || m.Word == WordId.Cleave
+                || m.Word == WordId.Knockback || m.Word == WordId.Sweep
+                || m.Word == WordId.HeavenPunish);
 
         public void Sync(BulletActor b)
         {

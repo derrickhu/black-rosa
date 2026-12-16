@@ -292,10 +292,13 @@ namespace InkLine
             _keyY0 = Mathf.Max(ScreenFit.BottomPad + 16f + RowH + 12f, gridTop + 8f);
             float pad = ScreenFit.TopPad;
             float top = pad <= 36.1f ? 10f : pad;
-            float topCeil = h - (top + Gear + 6f + ReadH + 12f);
-            int maxShown = Mathf.Max(1, GameConstants.ItemSlots - 1);
-            float vFit = (topCeil - _keyY0 - (maxShown - 1) * KeyGap) / maxShown;
-            _keyFit = Mathf.Min(KeyW, Mathf.Max(46f, Mathf.Min(room - 8f, vFit)));
+            int maxShown = Mathf.Max(1, GameConstants.ItemSlots);
+            float topClear = maxShown >= 8 ? 28f : 12f;
+            float topCeil = h - (top + Gear + 6f + ReadH + topClear);
+            float gap = maxShown >= 8 ? 4f : KeyGap;
+            float vFit = (topCeil - _keyY0 - (maxShown - 1) * gap) / maxShown;
+            _keyFit = Mathf.Min(KeyW, Mathf.Max(36f, Mathf.Min(room - 8f, vFit)));
+            _keyGap = gap;
             _keySide = Mathf.Max(4f, room - _keyFit - 4f);
             float scale = _keyFit / KeyW;
             for (int i = 0; i < Keys.Length; i++)
@@ -305,7 +308,7 @@ namespace InkLine
                 rt.sizeDelta = new Vector2(_keyFit, _keyFit);
                 rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
                 rt.pivot = new Vector2(1f, 0f);
-                rt.anchoredPosition = new Vector2(-_keySide, _keyY0 + i * (_keyFit + KeyGap));
+                rt.anchoredPosition = new Vector2(-_keySide, _keyY0 + i * (_keyFit + _keyGap));
                 if (Keys[i].Visual != null)
                     Keys[i].Visual.localScale = new Vector3(scale, scale, 1f);
             }
@@ -314,6 +317,7 @@ namespace InkLine
         float _keyY0;
         float _keySide = KeySide;
         float _keyFit = KeyH;
+        float _keyGap = KeyGap;
 
         // 任何长宽比下，炮的下沿都要高过底栏上沿。短了就加视野、必要时下移相机，
         // 同时保住刷怪点还在画面里。
@@ -494,7 +498,9 @@ namespace InkLine
             }
             int pct = world.WardPercent;
             bool on = pct > 0;
-            if (Mire.gameObject.activeSelf != on) Mire.gameObject.SetActive(on);
+            bool showTide = !on && (world.ForcedHighTide > 0f || world.HasAnyTideCell);
+            bool active = on || showTide;
+            if (Mire.gameObject.activeSelf != active) Mire.gameObject.SetActive(active);
             if (on)
             {
                 Mire.color = InkTheme.Hex("FF7AD9");
@@ -502,6 +508,25 @@ namespace InkLine
                     && world.WaveIndex >= StageCatalog.EndlessInkWaves;
                 Mire.fontSize = rush ? 25 : 30;
                 Mire.text = rush ? $"已清 {world.WavesCleared} 波 · 减伤 {pct}%" : "魔气减伤 " + pct + "%";
+            }
+            else if (showTide)
+            {
+                Mire.fontSize = 25;
+                if (world.ForcedHighTide > 0f)
+                {
+                    Mire.color = InkTheme.TideHi;
+                    Mire.text = $"强制涨潮 · 疾蓄 {world.ForcedHighTide:0.0}s";
+                }
+                else if (world.TideHigh)
+                {
+                    Mire.color = InkTheme.TideHi;
+                    Mire.text = "潮涨 · 双倍蓄力";
+                }
+                else
+                {
+                    Mire.color = InkTheme.FurnaceHi;
+                    Mire.text = "潮落 · 伤害 ×1.35";
+                }
             }
         }
 
@@ -726,7 +751,7 @@ namespace InkLine
                 bool has = id >= 0;
                 if (k.Root.gameObject.activeSelf != has) k.Root.gameObject.SetActive(has);
                 if (!has) continue;
-                k.Root.anchoredPosition = new Vector2(-_keySide, _keyY0 + shown++ * (_keyFit + KeyGap));
+                k.Root.anchoredPosition = new Vector2(-_keySide, _keyY0 + shown++ * (_keyFit + _keyGap));
                 ItemDef d = ItemCatalog.Get(id);
                 Color q = ItemCatalog.QualityColor(d.Quality);
                 if (k.Shown != id)

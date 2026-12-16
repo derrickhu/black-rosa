@@ -186,7 +186,7 @@ namespace InkLine
     {
         public static readonly string[] ChapterNames =
         {
-            "草地", "土路", "石院", "沙漠", "森林", "河滩", "雪原", "火山", "竹林", "古寺", "墨窟", "地宫", "云海", "冥河", "魔城", "墨渊", "昆仑", "星河", "天阙"
+            "草地", "土路", "石院", "沙漠", "森林", "河滩", "雪原", "火山", "竹林", "古寺", "墨窟", "地宫", "云海", "冥河", "魔城", "墨渊", "昆仑", "星河", "天阙", "墨海", "藏经", "太初"
         };
 
         public static string ChapterLabel(int chapter) => "第" + GameConstants.ChapterName(chapter) + "章";
@@ -200,7 +200,7 @@ namespace InkLine
         // 第二幕（九、十章）第三排整排开满，火力上一个台阶，血量跟着抬。
         // 十一、十二章开局格子少。出怪血按字卡升到 9、10 级来定，升满的人比第十章略紧，没升的人明显吃力。
         // 十三～十六章多出来的血在 ChapterLateHp，不进掉落。
-        static readonly float[] ChapterHp = { 1.15f, 1.3f, 1.52f, 1.76f, 1.85f, 2.2f, 2.5f, 2.8f, 3.1f, 3.5f, 3.75f, 4.0f, 4.3f, 4.6f, 4.95f, 5.35f, 5.55f, 5.75f, 5.95f };
+        static readonly float[] ChapterHp = { 1.15f, 1.3f, 1.52f, 1.76f, 1.85f, 2.2f, 2.5f, 2.8f, 3.1f, 3.5f, 3.75f, 4.0f, 4.3f, 4.6f, 4.95f, 5.35f, 5.55f, 5.75f, 5.95f, 6.15f, 6.35f, 6.55f };
         const float SlotHpStep = 0.05f;
         const float FinaleHp = 1.15f;
 
@@ -211,7 +211,7 @@ namespace InkLine
         }
 
         // 怪的移速章节系数。前两章格子少、字少，怪慢一点玩家才来得及看清字在干什么。
-        static readonly float[] ChapterSpeed = { 0.75f, 0.85f, 0.92f, 1f, 1f, 1.04f, 1.07f, 1.1f, 1.12f, 1.14f, 1.16f, 1.18f, 1.20f, 1.22f, 1.24f, 1.26f, 1.27f, 1.28f, 1.29f };
+        static readonly float[] ChapterSpeed = { 0.75f, 0.85f, 0.92f, 1f, 1f, 1.04f, 1.07f, 1.1f, 1.12f, 1.14f, 1.16f, 1.18f, 1.20f, 1.22f, 1.24f, 1.26f, 1.27f, 1.28f, 1.29f, 1.30f, 1.31f, 1.32f };
 
         public static float SpeedOf(int chapter) =>
             ChapterSpeed[Mathf.Clamp(chapter, 0, ChapterSpeed.Length - 1)];
@@ -220,7 +220,7 @@ namespace InkLine
         // 前两章一局的怪多、局也长，系数反而要压低；改波次或只数之后跑 check_stages 重新对一遍。
         // 第五章起只数按 ChapterPress 加过。这里把掉墨系数按同一比例收回，多出来的怪不加首通墨。
         // 金币不走这个系数，改装价会跟着只数变贵。
-        static readonly float[] ChapterInk = { 1.62f, 0.85f, 1.14f, 1.26f, 1.283f, 0.877f, 0.818f, 0.730f, 0.475f, 0.531f, 0.482f, 0.428f, 0.272f, 0.274f, 0.271f, 0.212f, 0.226f, 0.183f, 0.182f };
+        static readonly float[] ChapterInk = { 1.62f, 0.85f, 1.14f, 1.26f, 1.283f, 0.877f, 0.818f, 0.730f, 0.475f, 0.531f, 0.482f, 0.428f, 0.272f, 0.274f, 0.271f, 0.212f, 0.226f, 0.183f, 0.182f, 0.201f, 0.205f, 0.229f };
 
         public static float InkOf(int chapter) =>
             ChapterInk[Mathf.Clamp(chapter, 0, ChapterInk.Length - 1)];
@@ -229,7 +229,7 @@ namespace InkLine
         // 只乘在出怪那一下，掉落、关卡定价、boss 表都还按 ChapterHp 算，所以血变厚不多掉墨、不多掉金。
         // 精英吃主线这一份再乘 HardHp。
         // 第十二章出怪血是 4.0×2.30。十三～十九章纳入道具、皮肤与印章期望倍率后稳步抬升斜率。
-        static readonly float[] ChapterLateHp = { 1f, 1f, 1f, 1f, 1.12f, 1.24f, 1.36f, 1.50f, 1.66f, 1.84f, 2.06f, 2.30f, 4.4f, 5.6f, 6.8f, 8.2f, 9.8f, 11.4f, 13.2f };
+        static readonly float[] ChapterLateHp = { 1f, 1f, 1f, 1f, 1.12f, 1.24f, 1.36f, 1.50f, 1.66f, 1.84f, 2.06f, 2.30f, 4.4f, 5.6f, 6.8f, 8.2f, 9.8f, 11.4f, 13.2f, 15.2f, 17.4f, 19.8f };
 
         public static float LateHpOf(StageDef s)
         {
@@ -347,6 +347,32 @@ namespace InkLine
                 }
                 return this;
             }
+
+            // 潮汐格：传入成对的 (col, row)，涨潮 6s 蓄力双倍并附微击退，落潮 4s 伤害 ×1.35。
+            public Plan Tide(params int[] colRows)
+            {
+                EnsureTerrain();
+                for (int i = 0; i + 1 < colRows.Length; i += 2)
+                {
+                    int c = colRows[i], r = colRows[i + 1];
+                    if (c >= 0 && c < GameConstants.Columns && r >= 0 && r < GameConstants.Rows)
+                        Terrain[c, r] = CellTerrain.Tide;
+                }
+                return this;
+            }
+
+            // 篆炉格：传入成对的 (col, row)，每 6 发炮弹横向借取左右邻格之字共鸣淬火（伤害 ×1.20，可跨列触发秘卷/三字诀）。
+            public Plan Furnace(params int[] colRows)
+            {
+                EnsureTerrain();
+                for (int i = 0; i + 1 < colRows.Length; i += 2)
+                {
+                    int c = colRows[i], r = colRows[i + 1];
+                    if (c >= 0 && c < GameConstants.Columns && r >= 0 && r < GameConstants.Rows)
+                        Terrain[c, r] = CellTerrain.Furnace;
+                }
+                return this;
+            }
         }
 
         static Plan P(string title, string[] shape, params WaveDef[] waves) =>
@@ -384,10 +410,10 @@ namespace InkLine
 
         // 每章非关底波的目标时长。一局要够走完「铺满棋盘 → 升星 → 顶住最后一波」这条弧，
         // 前两章也不能太短，否则格子还空着关就过了。以后加章只往这张表后面加一个数。
-        static readonly float[] ChapterWaveSpan = { 16f, 17f, 19f, 20f, 22f, 22f, 23f, 23f, 24f, 24f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f };
+        static readonly float[] ChapterWaveSpan = { 16f, 17f, 19f, 20f, 22f, 22f, 23f, 23f, 24f, 24f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f, 26f };
         // 第三章起每波再留的秒数。平铺经常已经比目标时长更长，只抬目标时长补不上，
         // 所以直接加在每波收尾上。格子从这里铺开，一波要打得更久。
-        static readonly float[] ChapterWavePad = { 0f, 0f, 4f, 4f, 5f, 5f, 6f, 6f, 6f, 7f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f };
+        static readonly float[] ChapterWavePad = { 0f, 0f, 4f, 4f, 5f, 5f, 6f, 6f, 6f, 7f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f, 8f };
         // 最后一波多留的几秒。改装变贵后，铺满棋盘的那一抽常常落在最后一波里，
         // 多留一段，钱到了关卡还没被判结束。
         const float LastWaveHold = 28f;
@@ -457,13 +483,13 @@ namespace InkLine
 
         // 每章杂兵只数。钱跟着怪走，抽牌价由钱袋反推。
         // 第三章起和波长一起抬：第五、六章原来还打着折，这里补回到和其他章差不多。
-        static readonly float[] ChapterBodies = { 1f, 1f, 1.22f, 1.18f, 1.10f, 1.08f, 1.12f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f };
+        static readonly float[] ChapterBodies = { 1f, 1f, 1.22f, 1.18f, 1.10f, 1.08f, 1.12f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f, 1.06f };
         // 第三章起，最后一波的密度不动。第一波少刷一点，中间几波加厚。
         // 格子变多的关靠中段的怪把变贵的改装买满，开局那一波凑不满。
-        static readonly float[] ChapterMidBodies = { 1f, 1f, 1.15f, 1.18f, 1.22f, 1.12f, 1.22f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f };
+        static readonly float[] ChapterMidBodies = { 1f, 1f, 1.15f, 1.18f, 1.22f, 1.12f, 1.22f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f, 1.30f };
         // 第一波少刷一点。开局金币来得慢，改装不会进关就弹；少掉的怪补在中间几波。
         // 第六章起不再砍第一波：后面按血摊，镇守和精英一拨常常只剩一只。
-        static readonly float[] ChapterOpenBodies = { 1f, 1f, 0.72f, 0.70f, 0.68f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
+        static readonly float[] ChapterOpenBodies = { 1f, 1f, 0.72f, 0.70f, 0.68f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
         // 第一章头三关：新手引导、刚学升星、刚学冰火，怪再少一截。
         static readonly float[] FirstChapterEase = { 0.6f, 0.75f, 0.9f };
 
@@ -619,7 +645,7 @@ namespace InkLine
         // 第三波到倒数第二波吃满加成，最后一波保持原来的收尾比例，不单堆在关底。
         // boss 本人不加只数。金币随只数涨，改装价在 Price 里按钱袋重算，所以每次改装更贵。
         // 掉墨系数从第五章起按这个比例收回，多出来的怪不加首通墨。
-        static readonly float[] ChapterPress = { 1f, 1f, 1f, 1f, 1.08f, 1.16f, 1.24f, 1.32f, 1.40f, 1.48f, 1.56f, 1.64f, 1.72f, 1.80f, 1.90f, 2.00f, 2.02f, 2.04f, 2.06f };
+        static readonly float[] ChapterPress = { 1f, 1f, 1f, 1f, 1.08f, 1.16f, 1.24f, 1.32f, 1.40f, 1.48f, 1.56f, 1.64f, 1.72f, 1.80f, 1.90f, 2.00f, 2.02f, 2.04f, 2.06f, 2.08f, 2.10f, 2.12f };
         const float PressWave1Share = 0.30f;
         const float PressWave2Share = 0.65f;
         const float PressMidShare = 1.15f;
@@ -729,6 +755,9 @@ namespace InkLine
             Chapter17(plans);
             Chapter18(plans);
             Chapter19(plans);
+            Chapter20(plans);
+            Chapter21(plans);
+            Chapter22(plans);
 
             var have = new List<CardId>();
             var s = new StageDef[GameConstants.StageCount];
@@ -806,7 +835,16 @@ namespace InkLine
                 CardId.Rebound, CardId.Track, CardId.Seal, CardId.Qian, CardId.Jun },
             // 天阙终章：天罚、九霄神雷、惊鸿镜、破军星陨、断岳横江巅峰集结，迎战昊天墨圣。
             new[] { CardId.Tian, CardId.Fa, CardId.Thunder, CardId.Mirror, CardId.Gold,
-                CardId.Break, CardId.Guard, CardId.Heng, CardId.Sao, CardId.Seal }
+                CardId.Break, CardId.Guard, CardId.Heng, CardId.Sao, CardId.Seal },
+            // 墨海（零新字）：潮汐格 + 水镜、招财影、镇海千钧，破潮傀潜浪。
+            new[] { CardId.Water, CardId.Mirror, CardId.Wealth, CardId.Shadow, CardId.Qian,
+                CardId.Jun, CardId.Gather, CardId.Rebound, CardId.Thunder, CardId.Seal },
+            // 藏经（唯一新字「链」）：篆炉格横向借字 + 金壁回澜、锁心破、连环绝斩，反制经灵分伤链。
+            new[] { CardId.Chain, CardId.Break, CardId.Guard, CardId.Rebound, CardId.Link,
+                CardId.Slash, CardId.Seal, CardId.Gold, CardId.Mirror, CardId.Thunder },
+            // 太初（零新字）：全活棋盘大合奏 + 镜花诛心、九霄神雷、锁心破决战太初书祖。
+            new[] { CardId.Sec, CardId.Kill, CardId.Mirror, CardId.Chain, CardId.Break,
+                CardId.Tian, CardId.Fa, CardId.Thunder, CardId.Guard, CardId.Gold }
         };
 
         static CardId[] CappedPool(int ch, List<CardId> have, CardId[] fresh)
@@ -848,7 +886,7 @@ namespace InkLine
         // 份额按章收：第五到八章、十一章、十二章的起价仍高于旧曲线，后面的步长更陡。
         // 第九、十章头一两次比旧价略低，否则铺满会拖过整关八成时间；铺满那一段的平均价仍明显更高。
         static readonly float[] DraftFirstShareByChapter =
-            { 0.68f, 0.68f, 0.68f, 0.68f, 0.64f, 0.68f, 0.56f, 0.48f, 0.32f, 0.30f, 0.46f, 0.52f, 0.12f, 0.11f, 0.04f, 0.06f, 0.05f, 0.03f, 0.03f };
+            { 0.68f, 0.68f, 0.68f, 0.68f, 0.64f, 0.68f, 0.56f, 0.48f, 0.32f, 0.30f, 0.46f, 0.52f, 0.12f, 0.11f, 0.04f, 0.06f, 0.05f, 0.03f, 0.03f, 0.03f, 0.03f, 0.03f };
         const float DraftStepLift = 1.18f;
         // 同一章里有的关特别容易出钱、有的关起价会被平均价压得很低。按章设一个地板，避免那种关打几下就弹改装。
         const int DraftFirstChapterStep = 1;

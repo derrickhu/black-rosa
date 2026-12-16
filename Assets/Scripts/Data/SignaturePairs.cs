@@ -56,7 +56,16 @@ namespace InkLine
                 Form = ShotFx.FormSoul, Note = "迷惑时间 +50%，这段里技能也封着" },
             // 第十七章：昆仑玄镜秘卷。
             new SignaturePair { A = CardId.Mirror, B = CardId.Thunder, Name = "惊鸿镜",
-                Form = ShotFx.FormShockMirror, Note = "镜影折射弹必带雷暴短晕，电弧连带数 +1" }
+                Form = ShotFx.FormShockMirror, Note = "镜影折射弹必带雷暴短晕，电弧连带数 +1" },
+            // 第二十～二十一章（第四幕）：盘活水 / 财 / 影 / 护 / 链的新秘卷。
+            new SignaturePair { A = CardId.Water, B = CardId.Mirror, Name = "水镜",
+                Form = ShotFx.FormWaterMirror, Note = "镜影折射处爆一圈强减速水纹，并向邻列多折射 1 枚水镜分弹" },
+            new SignaturePair { A = CardId.Wealth, B = CardId.Shadow, Name = "招财影",
+                Form = ShotFx.FormWealthShadow, Note = "影弹命中或击杀必掉小元宝，半数几率触发爆金震晕" },
+            new SignaturePair { A = CardId.Guard, B = CardId.Rebound, Name = "金壁回澜",
+                Form = ShotFx.FormGuardRebound, Note = "底线金盾弹回漏怪时沿本列回射满额折返弹，每波金盾次数 +1" },
+            new SignaturePair { A = CardId.Chain, B = CardId.Break, Name = "锁心破",
+                Form = ShotFx.FormChainBreak, Note = "同链目标吃到破防时整条墨链同步满额破防，传导比例 +10%" }
         };
 
         public static bool Lit(ShotMods m, int index)
@@ -145,6 +154,14 @@ namespace InkLine
                 m.ShockMirror = true;
                 m.WidenStatus(StatusKind.Stun, 1, 1.15f);
             }
+            if (Lit(m, CardId.Water, CardId.Mirror))                // 水镜
+                m.WaterMirror = true;
+            if (Lit(m, CardId.Wealth, CardId.Shadow))               // 招财影
+                m.WealthShadow = true;
+            if (Lit(m, CardId.Guard, CardId.Rebound))               // 金壁回澜
+                m.GuardRebound = true;
+            if (Lit(m, CardId.Chain, CardId.Break))                 // 锁心破
+                m.ChainBreak = true;
             SignatureTrios.Apply(m);
         }
     }

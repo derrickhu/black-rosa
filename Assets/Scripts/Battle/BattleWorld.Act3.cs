@@ -274,13 +274,43 @@ namespace InkLine
         }
 
         // 「镜」：首次命中敌人时，向斜前方折射弹出一枚继承本列词条的镜影分身弹。
+        // 水镜（水+镜）：命中处爆强减速水纹并向另一邻列多折射 1 枚 45% 伤水镜分弹。
+        // 镜花诛心（秒+杀+镜）：折射 2 枚全部继承秒杀斩杀线的冰绯镜影弹！
         void SpawnMirrorRefract(BulletActor src, EnemyActor hit)
         {
             float share = src.Mods.MirrorShare;
             if (share <= 0f || hit == null) return;
             src.Mods.MirrorShare = 0f;
 
+            if (src.Mods.WaterMirror)
+            {
+                PairPop(PairFx.WaterMirror, hit.Pos, 1.35f);
+                const float wr = 1.25f;
+                for (int i = 0; i < Enemies.Count; i++)
+                {
+                    EnemyActor other = Enemies[i];
+                    if (other.Dead || other.Doom > 0f || other.Hidden) continue;
+                    if ((other.Pos - hit.Pos).sqrMagnitude > (wr + other.Radius) * (wr + other.Radius)) continue;
+                    other.Slow = Mathf.Min(other.Slow, 0.52f);
+                    other.SlowTime = Mathf.Max(other.SlowTime, 2.0f);
+                    BreakTideSubmerge(other);
+                }
+            }
+
             Vector2 dir = PickMirrorRefractDir(hit);
+            SpawnOneMirrorBolt(src, hit, dir, share, src.Mods.MirrorExecute);
+
+            if (src.Mods.WaterMirror || src.Mods.MirrorExecute)
+            {
+                Vector2 dir2 = new Vector2(-dir.x, dir.y);
+                if (Mathf.Abs(dir2.x) < 0.25f) dir2 = (Quaternion.Euler(0f, 0f, 30f) * Vector2.up).normalized;
+                float share2 = src.Mods.MirrorExecute ? share : 0.45f;
+                SpawnOneMirrorBolt(src, hit, dir2.normalized, share2, src.Mods.MirrorExecute);
+            }
+        }
+
+        void SpawnOneMirrorBolt(BulletActor src, EnemyActor hit, Vector2 dir, float share, bool keepExecute)
+        {
             BulletActor clone = FireBullet(hit.Pos + dir * 0.20f, dir);
             clone.Mods.CopyFrom(src.Mods);
             clone.Mother = false;
@@ -295,12 +325,26 @@ namespace InkLine
             clone.Mods.AddDamage *= share;
             clone.Mods.MirrorShare = 0f;
             clone.Mods.GhostShare = 0f;
-            clone.Mods.Word = WordId.None;
             clone.Mods.SweepCols = 0;
             clone.Mods.HeavenMul = 0f;
             clone.Mods.ExplodeR = 0f;
             clone.Mods.Pierce = 0;
             clone.Mods.StarMeteor = false;
+            clone.Mods.Crush = 0f;
+            clone.Mods.SeaCrush = false;
+            clone.Mods.CleaveLeft = 0;
+            clone.Mods.ChainCleave = false;
+            if (!keepExecute)
+            {
+                clone.Mods.Word = WordId.None;
+                clone.Mods.InstantKill = false;
+            }
+            else
+            {
+                clone.Mods.Word = WordId.InstantKill;
+                clone.Mods.WordLook = WordId.InstantKill;
+                clone.Mods.InstantKill = true;
+            }
 
             if (src.Mods.ShockMirror)
             {
@@ -316,7 +360,7 @@ namespace InkLine
             }
             else
             {
-                Bursts.Add(new FxBurst { Pos = hit.Pos, Kind = HitFx.Ice, Tint = InkTheme.IceHi, Scale = 0.78f });
+                Bursts.Add(new FxBurst { Pos = hit.Pos, Kind = HitFx.Ice, Tint = keepExecute ? InkTheme.Heart : InkTheme.IceHi, Scale = 0.82f });
             }
         }
 
@@ -328,6 +372,13 @@ namespace InkLine
             for (int i = 0; i < Act3Targets.Count; i++)
             {
                 Act3TargetActor t = Act3Targets[i];
+                if (t.Pos.y < hit.Pos.y - 0.8f) continue;
+                float d = (t.Pos - hit.Pos).sqrMagnitude * 0.45f;
+                if (d > 0.05f && d < bestScore) { bestScore = d; bestTarget = t.Pos; }
+            }
+            for (int i = 0; i < Act4Targets.Count; i++)
+            {
+                Act4TargetActor t = Act4Targets[i];
                 if (t.Pos.y < hit.Pos.y - 0.8f) continue;
                 float d = (t.Pos - hit.Pos).sqrMagnitude * 0.45f;
                 if (d > 0.05f && d < bestScore) { bestScore = d; bestTarget = t.Pos; }
@@ -392,6 +443,7 @@ namespace InkLine
             }
 
             DamageAct3TargetsInArea(hit.Pos, radius + 0.35f, 2, b);
+            DamageAct4TargetsInArea(hit.Pos, radius + 0.35f, 2, b);
         }
 
         // 「天罚」（天 + 罚）与三字诀「九霄神雷」（天 + 罚 + 雷）：
@@ -439,6 +491,7 @@ namespace InkLine
             }
 
             DamageAct3TargetsInArea(hit.Pos, crossSpan, 3, b);
+            DamageAct4TargetsInArea(hit.Pos, crossSpan, 3, b);
 
             // 九霄神雷：在落点残留 2.5 秒紫电雷池！
             if (m.NineThunder)
@@ -770,6 +823,7 @@ namespace InkLine
                 return;
             }
 
+            int tid = t.Id;
             Vector2 pos = t.Pos;
             int ownerId = t.OwnerId;
             Act3TargetKind kind = t.Kind;
@@ -777,6 +831,7 @@ namespace InkLine
             Bursts.Add(new FxBurst { Pos = pos, Kind = HitFx.Kill, Tint = InkTheme.GoldHi, Scale = 1.6f });
             AudioBus.SlotJackpot();
             AddShake(0.26f);
+            BacklashChainedFromTarget(tid, pos, 0.05f);
 
             if (kind == Act3TargetKind.MirrorEye)
             {

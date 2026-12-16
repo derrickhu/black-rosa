@@ -50,6 +50,21 @@ namespace InkLine
             {
                 A = CardId.Tian, B = CardId.Fa, C = CardId.Thunder, Name = "九霄神雷",
                 Note = "天罚巨剑落点残留 2.5 秒紫电雷池，持续电击并麻痹敌军"
+            },
+            new SignatureTrio
+            {
+                A = CardId.Qian, B = CardId.Jun, C = CardId.Gather, Name = "镇海千钧",
+                Note = "千钧轰落前先将周身敌群向心聚拢，对整团结算千钧削血并震退"
+            },
+            new SignatureTrio
+            {
+                A = CardId.Link, B = CardId.Slash, C = CardId.Chain, Name = "连环绝斩",
+                Note = "连斩每跳自动将受击敌群连成墨链网，末跳斩杀整链残血杂兵"
+            },
+            new SignatureTrio
+            {
+                A = CardId.Sec, B = CardId.Kill, C = CardId.Mirror, Name = "镜花诛心",
+                Note = "秒杀弹折射两枚继承斩杀线的镜影弹，每斩杀 1 敌本列蓄力 +1"
             }
         };
 
@@ -75,6 +90,12 @@ namespace InkLine
                 m.StarMeteor = true;
             if (m.Has(CardId.Tian) && m.Has(CardId.Fa) && m.Has(CardId.Thunder))
                 m.NineThunder = true;
+            if (m.Has(CardId.Qian) && m.Has(CardId.Jun) && m.Has(CardId.Gather))
+                m.SeaCrush = true;
+            if (m.Has(CardId.Link) && m.Has(CardId.Slash) && m.Has(CardId.Chain))
+                m.ChainCleave = true;
+            if (m.Has(CardId.Sec) && m.Has(CardId.Kill) && m.Has(CardId.Mirror))
+                m.MirrorExecute = true;
         }
     }
 }

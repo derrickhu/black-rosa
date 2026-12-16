@@ -124,17 +124,17 @@ namespace InkLine
             cap.color = InkTheme.TextDark;
             y -= 34f;
             int total = GameConstants.Chapters + 1;
-            int topCount = (total + 1) / 2;
-            int botCount = total - topCount;
+            int rowCount = total > 18 ? 3 : 2;
+            int perRow = (total + rowCount - 1) / rowCount;
             const float pitch = 52f;
             var chips = new Button[total];
             for (int n = 0; n < total; n++)
             {
-                bool top = n < topCount;
-                int col = top ? n : n - topCount;
-                int cols = top ? topCount : botCount;
+                int rowIdx = n / perRow;
+                int col = n % perRow;
+                int cols = Mathf.Min(perRow, total - rowIdx * perRow);
                 float x = (col - (cols - 1) * 0.5f) * pitch;
-                float cy = top ? y : y - 46f;
+                float cy = y - rowIdx * 46f;
                 int chapter = n;
                 chips[n] = ChapterChip(board, "ch" + n, n == 0 ? "没" : n.ToString(), new Vector2(x, cy), () =>
                 {
@@ -144,7 +144,7 @@ namespace InkLine
                 });
             }
             PaintChapters(chips, cap, meta.GmChapterThrough());
-            return y - 46f - 48f;
+            return y - (rowCount - 1) * 46f - 48f;
         }
 
         static Button ChapterChip(Transform parent, string name, string text, Vector2 pos, Action click)

@@ -48,7 +48,7 @@ namespace InkLine
         };
 
         static readonly CardId[] TrailRank = { CardId.Accel, CardId.Track, CardId.Rebound, CardId.Wind };
-        static readonly CardId[] HaloRank = { CardId.Thunder, CardId.Stun, CardId.Break, CardId.Gold };
+        static readonly CardId[] HaloRank = { CardId.Thunder, CardId.Stun, CardId.Break, CardId.Chain, CardId.Gold };
         static readonly CardId[] OrbitRank = { CardId.Wind, CardId.Gather, CardId.Wood };
         static readonly CardId[] BloomRank = { CardId.Gold };
 
@@ -185,6 +185,24 @@ namespace InkLine
             return GlowShot.HasBody(fx);
         }
 
+        public static ShotFx TrioForm(int trio)
+        {
+            switch (trio)
+            {
+                case 0: return ShotFx.FormFireWheel;
+                case 1: return ShotFx.FormCloudArrow;
+                case 2: return ShotFx.FormNeedle;
+                case 3: return ShotFx.FormBladeStorm;
+                case 4: return ShotFx.FormHeavySweep;
+                case 5: return ShotFx.FormStarMeteor;
+                case 6: return ShotFx.FormNineThunder;
+                case 7: return ShotFx.FormSeaCrush;
+                case 8: return ShotFx.FormChainCleave;
+                case 9: return ShotFx.FormMirrorExecute;
+                default: return ShotFx.FormNeedle;
+            }
+        }
+
         static ShotFx TrioForm(ShotMods m)
         {
             if (m.Has(CardId.Fire) && m.Has(CardId.Wind) && m.Has(CardId.Rebound))
@@ -202,6 +220,12 @@ namespace InkLine
                 return ShotFx.FormStarMeteor;
             if (w == WordId.HeavenPunish && m.Has(CardId.Tian) && m.Has(CardId.Fa) && m.Has(CardId.Thunder))
                 return ShotFx.FormNineThunder;
+            if (w == WordId.Crush && m.Has(CardId.Qian) && m.Has(CardId.Jun) && m.Has(CardId.Gather))
+                return ShotFx.FormSeaCrush;
+            if (w == WordId.Cleave && m.Has(CardId.Link) && m.Has(CardId.Slash) && m.Has(CardId.Chain))
+                return ShotFx.FormChainCleave;
+            if (w == WordId.InstantKill && m.Has(CardId.Sec) && m.Has(CardId.Kill) && m.Has(CardId.Mirror))
+                return ShotFx.FormMirrorExecute;
             return ShotFx.None;
         }
 
@@ -225,6 +249,13 @@ namespace InkLine
                 case ShotFx.FormStarMeteor: return ShotFx.FormCrush;
                 case ShotFx.FormNineThunder:
                 case ShotFx.FormHeavenPunish: return ShotFx.FormThunder;
+                case ShotFx.FormWaterMirror: return ShotFx.FormWater;
+                case ShotFx.FormWealthShadow: return ShotFx.FormGhostFire;
+                case ShotFx.FormGuardRebound: return ShotFx.FormRiposte;
+                case ShotFx.FormChainBreak: return ShotFx.FormCrumble;
+                case ShotFx.FormSeaCrush: return ShotFx.FormCrush;
+                case ShotFx.FormChainCleave: return ShotFx.FormCleave;
+                case ShotFx.FormMirrorExecute: return ShotFx.FormKill;
                 default: return ShotFx.None;
             }
         }

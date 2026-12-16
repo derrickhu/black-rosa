@@ -23,16 +23,19 @@ namespace InkLine
         const int Bits = 8;
         const int Shards = 3;
         const int Beads = 3;
+        const int ChainBits = 2;
 
         static readonly Color BreakHalo = InkTheme.Hex("FF2E88");
         static readonly Color GatherHalo = InkTheme.Hex("7A4DFF");
         static readonly Color ReboundHalo = InkTheme.Hex("2EE6C7");
+        static readonly Color ChainHalo = InkTheme.Hex("FF3B4E");
 
         Transform _root;
-        SpriteRenderer _halo, _body, _hot, _ringGlow, _orbitGlow, _tailGlow;
+        SpriteRenderer _halo, _body, _hot, _ringGlow, _orbitGlow, _tailGlow, _chainGlow;
         readonly SpriteRenderer[] _ghost = new SpriteRenderer[Ghosts];
         readonly SpriteRenderer[] _shard = new SpriteRenderer[Shards];
         readonly SpriteRenderer[] _bead = new SpriteRenderer[Beads];
+        readonly SpriteRenderer[] _chainBit = new SpriteRenderer[ChainBits];
         readonly SpriteRenderer[] _bit = new SpriteRenderer[Bits];
         readonly float[] _bitAge = new float[Bits];
         readonly float[] _bitLife = new float[Bits];
@@ -91,6 +94,13 @@ namespace InkLine
                 case ShotFx.FormStarMeteor: return "starmeteor";
                 case ShotFx.FormHeavenPunish: return "heaven";
                 case ShotFx.FormNineThunder: return "ninethunder";
+                case ShotFx.FormWaterMirror: return "watermirror";
+                case ShotFx.FormWealthShadow: return "wealthshadow";
+                case ShotFx.FormGuardRebound: return "guardrebound";
+                case ShotFx.FormChainBreak: return "chainbreak";
+                case ShotFx.FormSeaCrush: return "seacrush";
+                case ShotFx.FormChainCleave: return "chaincleave";
+                case ShotFx.FormMirrorExecute: return "mirrorexecute";
                 default: return null;
             }
         }
@@ -144,12 +154,16 @@ namespace InkLine
             || key == "ghostfire" || key == "soul" || key == "crush"
             || key == "break" || key == "gather" || key == "rebound" || key == "shadow"
             || key == "sweep" || key == "heavysweep" || key == "bladestorm"
-            || key == "shockmirror" || key == "starmeteor" || key == "heaven" || key == "ninethunder";
+            || key == "shockmirror" || key == "starmeteor" || key == "heaven" || key == "ninethunder"
+            || key == "chain" || key == "watermirror" || key == "wealthshadow"
+            || key == "guardrebound" || key == "chainbreak"
+            || key == "seacrush" || key == "chaincleave" || key == "mirrorexecute";
 
         // 是否沿飞行轨迹喷射对应色系的硬边卡通碎晶簇（*_shards.png）。
         static bool DropsShards(string key) =>
             key == "crumble" || key == "riposte" || key == "crush"
-            || key == "break" || key == "gather" || key == "rebound";
+            || key == "break" || key == "gather" || key == "rebound"
+            || key == "chain" || key == "chainbreak" || key == "chaincleave";
 
         // 第二幕新字和秘卷比旧的发光弹更大、外晕更亮。
         static bool Premium(string key)
@@ -200,6 +214,22 @@ namespace InkLine
                     return 1.38f;
                 case "ninethunder":
                     return 1.48f;
+                case "chain":
+                    return 1.24f;
+                case "watermirror":
+                    return 1.26f;
+                case "wealthshadow":
+                    return 1.20f;
+                case "guardrebound":
+                    return 1.26f;
+                case "chainbreak":
+                    return 1.32f;
+                case "seacrush":
+                    return 1.38f;
+                case "chaincleave":
+                    return 1.42f;
+                case "mirrorexecute":
+                    return 1.44f;
                 default:
                     return 1f;
             }
@@ -224,6 +254,14 @@ namespace InkLine
                 case "starmeteor": return InkTheme.GoldHi;
                 case "heaven": return InkTheme.GoldHi;
                 case "ninethunder": return InkTheme.Violet;
+                case "chain": return ChainHalo;
+                case "watermirror": return InkTheme.Hex("4CE4FF");
+                case "wealthshadow": return InkTheme.Hex("D684FF");
+                case "guardrebound": return InkTheme.Hex("FFB938");
+                case "chainbreak": return InkTheme.Hex("FF2A4A");
+                case "seacrush": return InkTheme.Hex("26B4FF");
+                case "chaincleave": return InkTheme.Hex("FF4E62");
+                case "mirrorexecute": return InkTheme.Hex("FF3E78");
                 case "break": return BreakHalo;
                 case "gather": return GatherHalo;
                 default: return ReboundHalo;
@@ -244,6 +282,7 @@ namespace InkLine
                 return look.On;
             }
             if (m.Has(CardId.Break) && ArtReady("break_shot")) look = Make("break");
+            else if (m.Has(CardId.Chain) && ArtReady("chain_shot")) look = Make("chain");
             else if (m.Has(CardId.Gather) && ArtReady("gather_shot")) look = Make("gather");
             else if (m.Has(CardId.Rebound) && ArtReady("rebound_shot")) look = Make("rebound");
             return look.On;
@@ -252,34 +291,39 @@ namespace InkLine
         public static bool BodyOf(ShotMods m, out Look look) => BodyOf(m, ShotLook.Resolve(m), out look);
 
         static bool RingOn(ShotMods m, in Look body) =>
-            !Toon(body.Key) && m.Has(CardId.Break) && body.Key != "break" && ArtReady("break_bit0");
+            !Toon(body.Key) && m.Has(CardId.Break) && body.Key != "break" && body.Key != "chainbreak" && ArtReady("break_bit0");
+
+        static bool ChainOn(ShotMods m, in Look body) =>
+            !Toon(body.Key) && m.Has(CardId.Chain) && body.Key != "chain"
+            && body.Key != "chainbreak" && body.Key != "chaincleave" && ArtReady("chain_bit0");
 
         static bool OrbitOn(ShotMods m, in Look body) =>
-            !Toon(body.Key) && m.Has(CardId.Gather) && body.Key != "gather" && ArtReady("gather_bit0");
+            !Toon(body.Key) && m.Has(CardId.Gather) && body.Key != "gather" && body.Key != "seacrush" && ArtReady("gather_bit0");
 
         static bool TailOn(ShotMods m, in Look body) =>
-            !Toon(body.Key) && m.Has(CardId.Rebound) && body.Key != "rebound" && ArtReady("rebound_bit0");
+            !Toon(body.Key) && m.Has(CardId.Rebound) && body.Key != "rebound" && body.Key != "guardrebound" && ArtReady("rebound_bit0");
 
         public static bool Wants(ShotMods m)
         {
             if (m == null) return false;
             BodyOf(m, out Look body);
-            return body.On || RingOn(m, body) || OrbitOn(m, body) || TailOn(m, body);
+            return body.On || RingOn(m, body) || ChainOn(m, body) || OrbitOn(m, body) || TailOn(m, body);
         }
 
-        // 命中：体是发光体，或者赢下命中层的就是破 / 聚，整张换发光爆点。
+        // 命中：体是发光体，或者赢下命中层的就是破 / 聚 / 链，整张换发光爆点。
         // 命中层被火、冰这些别的字赢走时，原来的墨溅照播，发光爆点缩小叠在上面 —— 两个字都看得见。
         public static bool HitOf(ShotMods m, CardId winner, out Look look, out bool overlay)
         {
             overlay = false;
-            if (BodyOf(m, out look) && look.Key != "break" && look.Key != "gather" && look.Key != "rebound")
+            if (BodyOf(m, out look) && look.Key != "break" && look.Key != "gather" && look.Key != "rebound" && look.Key != "chain")
                 return true;
             look = default;
             if (m.Has(CardId.Break) && ArtReady("break_burst")) look = Make("break");
+            else if (m.Has(CardId.Chain) && ArtReady("chain_burst")) look = Make("chain");
             else if (m.Has(CardId.Gather) && ArtReady("gather_burst")) look = Make("gather");
             else if (m.Has(CardId.Rebound) && ArtReady("rebound_burst")) look = Make("rebound");
             if (!look.On) return false;
-            overlay = winner != CardId.None && winner != CardId.Break && winner != CardId.Gather;
+            overlay = winner != CardId.None && winner != CardId.Break && winner != CardId.Gather && winner != CardId.Chain;
             return true;
         }
 
@@ -316,15 +360,19 @@ namespace InkLine
             Body(body, born, t, b.Id);
             if (body.Key == "ghostfire" || body.Key == "soul" || body.Key == "shadow"
                 || body.Key == "firewheel" || body.Key == "needle"
-                || body.Key == "collapse" || body.Key == "whirl")
+                || body.Key == "collapse" || body.Key == "whirl"
+                || body.Key == "chain" || body.Key == "watermirror" || body.Key == "wealthshadow"
+                || body.Key == "guardrebound" || body.Key == "chainbreak"
+                || body.Key == "seacrush" || body.Key == "chaincleave" || body.Key == "mirrorexecute")
                 Ember(body.Key, b.Pos, dir, t);
             Ring(RingOn(m, body), born, t);
+            ChainLinks(ChainOn(m, body), born, t);
             Orbit(OrbitOn(m, body), born, t);
             Tail(TailOn(m, body), b.Pos, dir, t);
             if (body.On && DropsShards(body.Key) && t >= _bodyBitAt)
             {
                 _bodyBitAt = t + 0.055f;
-                Sprite bit = Art(body.Key + "_shards");
+                Sprite bit = Art(body.Key + "_shards") ?? Art("chain_shards");
                 Vector2 side = new Vector2(-dir.y, dir.x) * Random.Range(-0.28f, 0.28f);
                 Emit(bit, b.Pos - dir * 0.32f + side, -dir * Random.Range(0.9f, 1.7f) + side * 2.6f, 0.30f, 0.24f,
                     Random.Range(-360f, 360f));
@@ -336,9 +384,10 @@ namespace InkLine
         {
             if (_root == null) return;
             _halo.enabled = _body.enabled = _hot.enabled = false;
-            _ringGlow.enabled = _orbitGlow.enabled = _tailGlow.enabled = false;
+            _ringGlow.enabled = _orbitGlow.enabled = _tailGlow.enabled = _chainGlow.enabled = false;
             for (int i = 0; i < Ghosts; i++) _ghost[i].enabled = false;
             for (int i = 0; i < Shards; i++) _shard[i].enabled = false;
+            for (int i = 0; i < ChainBits; i++) _chainBit[i].enabled = false;
             for (int i = 0; i < Beads; i++) _bead[i].enabled = false;
             for (int i = 0; i < Bits; i++) _bit[i].enabled = false;
         }
@@ -388,8 +437,10 @@ namespace InkLine
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, -t * 340f);
             else if (look.Key == "collapse")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, t * 240f);
-            else if (look.Key == "ghostfire" || look.Key == "soul")
+            else if (look.Key == "ghostfire" || look.Key == "soul" || look.Key == "wealthshadow")
                 _body.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 8f + id) * 4f);
+            else if (look.Key == "guardrebound")
+                _body.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 14f + id) * 6f);
             // 发光序列自己带着光。再垫大光晕、白热点和残影，浅地上会糊、会冲白。
             if (toon || painted)
             {
@@ -431,6 +482,28 @@ namespace InkLine
             }
             if (shard != null)
                 Soft(_ringGlow, BreakHalo, Vector2.one * 1.05f * born, 0.45f, 0f);
+        }
+
+        // 链：两枚朱金硬边锁链环绕弹体对向自旋，读作「同命牵连」。
+        void ChainLinks(bool on, float born, float t)
+        {
+            Sprite link = on ? Art("chain_bit0") : null;
+            _chainGlow.enabled = link != null;
+            for (int i = 0; i < ChainBits; i++)
+            {
+                SpriteRenderer sr = _chainBit[i];
+                sr.enabled = link != null;
+                if (link == null) continue;
+                float a = -t * 3.4f + i * Mathf.PI;
+                float r = 0.42f * born;
+                sr.sprite = link;
+                sr.transform.localPosition = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.72f, 0f);
+                sr.transform.localRotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg + 45f);
+                sr.transform.localScale = Vector3.one * (0.34f * born / Size(link));
+                sr.color = Color.white;
+            }
+            if (link != null)
+                Soft(_chainGlow, ChainHalo, Vector2.one * 0.96f * born, 0.36f, 0f);
         }
 
         // 聚：光珠从外圈螺旋着收进弹心，收到底淡掉再从外圈出来。
@@ -514,6 +587,28 @@ namespace InkLine
                     : (Random.value < 0.55f ? InkTheme.Hex("A855FF") : InkTheme.Hex("F2D6FF"));
                 Emit(InkFx.Mote(), pos + rim * 0.36f, tang * Random.Range(1.2f, 2.1f) - dir * 0.9f,
                     Random.Range(0.18f, 0.28f), 0.10f, Random.Range(-320f, 320f), vCol);
+                return;
+            }
+            if (key == "watermirror" || key == "wealthshadow" || key == "guardrebound"
+                || key == "chain" || key == "chainbreak" || key == "seacrush"
+                || key == "chaincleave" || key == "mirrorexecute")
+            {
+                _emberAt = t + (key == "seacrush" || key == "chaincleave" || key == "mirrorexecute" ? 0.035f : 0.045f);
+                Vector2 sideN = new Vector2(-dir.y, dir.x);
+                float s = Random.Range(-1f, 1f);
+                Color cA, cB;
+                if (key == "watermirror") { cA = InkTheme.Hex("72EEF2"); cB = InkTheme.Hex("2A88D8"); }
+                else if (key == "wealthshadow") { cA = InkTheme.CoinFace; cB = InkTheme.Hex("9B5BFF"); }
+                else if (key == "guardrebound") { cA = InkTheme.GoldHi; cB = InkTheme.Hex("36E0C8"); }
+                else if (key == "seacrush") { cA = InkTheme.Hex("5EE6FF"); cB = InkTheme.GoldHi; }
+                else if (key == "chaincleave") { cA = InkTheme.Hex("FF3B4E"); cB = InkTheme.Hex("4AD8FF"); }
+                else if (key == "mirrorexecute") { cA = InkTheme.Hex("FF4278"); cB = InkTheme.Hex("9EEEFF"); }
+                else { cA = InkTheme.Chain; cB = InkTheme.ChainHi; }
+                Color pick = Random.value < 0.55f ? cA : cB;
+                Sprite sp = (key == "mirrorexecute" || key == "watermirror") ? InkFlowArt.ShardPoly() : InkFx.Mote();
+                Emit(sp, pos - dir * Random.Range(0.08f, 0.34f) + sideN * s * 0.16f,
+                    -dir * Random.Range(0.75f, 1.55f) + sideN * s * Random.Range(0.55f, 1.35f),
+                    Random.Range(0.20f, 0.32f), Random.Range(0.09f, 0.14f), Random.Range(-420f, 420f), pick);
                 return;
             }
             bool shade = key == "shadow";
@@ -659,12 +754,14 @@ namespace InkLine
             // 排序：外晕 4 在色带下，残影 6，体 8 压过 InkShot 的墨点 / 体图（6~7），环绕小件 9~10。
             _halo = Layer("halo", InkFx.SoftDisc(), 4, true);
             _ringGlow = Layer("ringGlow", InkFx.SoftDisc(), 4, true);
+            _chainGlow = Layer("chainGlow", InkFx.SoftDisc(), 4, true);
             _orbitGlow = Layer("orbitGlow", InkFx.SoftDisc(), 4, true);
             _tailGlow = Layer("tailGlow", InkFx.SoftDisc(), 4, true);
             for (int i = 0; i < Ghosts; i++) _ghost[i] = Layer("ghost" + i, null, 6, false);
             _body = Layer("body", null, 8, false);
             _hot = Layer("hot", InkFx.SoftDisc(), 9, true);
             for (int i = 0; i < Shards; i++) _shard[i] = Layer("shard" + i, null, 10, false);
+            for (int i = 0; i < ChainBits; i++) _chainBit[i] = Layer("chainBit" + i, null, 10, false);
             for (int i = 0; i < Beads; i++) _bead[i] = Layer("bead" + i, null, 10, false);
             for (int i = 0; i < Bits; i++) _bit[i] = Layer("bit" + i, null, 9, false);
         }
